@@ -150,6 +150,25 @@
   .notice { border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; margin: 0 0 12px; }
   .notice[hidden] { display: none; }
   .chip.rated { border-color: var(--accent); }
+  /* Recommendations: a numbered list of titles; click one to open its details. */
+  #book-recs { gap: 6px; }
+  details.rec { padding: 0; }
+  details.rec > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 16px;
+    font-weight: bold;
+  }
+  details.rec > summary::-webkit-details-marker { display: none; }
+  details.rec > summary::after { content: "+"; margin-left: auto; color: var(--muted); font-weight: normal; }
+  details.rec[open] > summary::after { content: "\2212"; }
+  details.rec > summary:hover { color: var(--accent); }
+  details.rec > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+  details.rec .rank { color: var(--accent); min-width: 2.2ch; text-align: right; font-variant-numeric: tabular-nums; }
+  details.rec .rec-body { padding: 0 16px 14px calc(16px + 2.2ch + 12px); }
 </style>
 </head>
 <body>
@@ -160,7 +179,10 @@
 #   Title | Author | Genre | Subgenres (comma-separated) | Flags (comma-separated, optional)
 # Flags are content markers with a level, e.g. VIOLENCE 2/3, DARK 1/3.
 #   A flag with no level counts as fully present; a missing flag counts as 0.
-# Lines starting with # and blank lines are ignored. Matching is case-insensitive.
+# Lines starting with # are ignored. Matching is case-insensitive.
+# SERIES: keep the books of a series together, in order, with no blank lines between them.
+#   A blank line starts a new series, so put one between standalone books too.
+#   Recommendations show at most one book per series: the next one the reader hasn't read.
 # ======================================================================
 
 Scythe | Neal Shusterman | Scifi | Dystopian | Violence 2/3
@@ -184,6 +206,7 @@ The Lost Metal | Brandon Sanderson | Fantasy | Epic Fantasy, Mystery | Complexit
 The Rithmatist | Brandon Sanderson | Fantasy | Magic School, Mystery | Complexity 1/3
 
 Upgrade | Blake Crouch | Scifi | Dystopian | Dark 2/3
+
 Recursion | Blake Crouch | Scifi | Thriller | Dark 3/3
 
 The Terminal List | Jack Carr | Thriller | Military | Violence 3/3
@@ -211,6 +234,7 @@ The Quillan Games (Pendragon #7) | D.J. MacHale | Fantasy | Adventure
 The Pilgrims of Rayne (Pendragon #8) | D.J. MacHale | Fantasy | Adventure
 Raven Rise (Pendragon #9) | D.J. MacHale | Fantasy | Adventure | Dark 1/3
 The Soldiers of Halla (Pendragon #10) | D.J. MacHale | Fantasy | Adventure | Dark 1/3
+
 SYLO | D.J. MacHale | Scifi | Thriller, Military | Violence 1/3
 
 The Lightning Thief (Percy Jackson #1) | Rick Riordan | Fantasy | Adventure, Mythology
@@ -230,13 +254,20 @@ Harry Potter and the Half-Blood Prince | J.K. Rowling | Fantasy | Adventure, Mag
 Harry Potter and the Deathly Hallows | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3, Violence 1/3
 
 Prey | Michael Crichton | Scifi | Thriller | Dark 2/3
+
 The Great Train Robbery | Michael Crichton | Thriller | Heist, Historical | Complexity 1/3
+
 Jurassic Park | Michael Crichton | Scifi | Adventure | Violence 2/3
 The Lost World | Michael Crichton | Scifi | Adventure | Violence 2/3
+
 Micro | Michael Crichton | Scifi | Adventure | Dark 2/3
+
 Sphere | Michael Crichton | Scifi | Thriller | Dark 2/3
+
 Timeline | Michael Crichton | Scifi | Adventure, Time Travel | Violence 2/3
+
 Eruption | Michael Crichton | Thriller | Disaster, Adventure | Violence 1/3
+
 The Andromeda Strain | Michael Crichton | Scifi | Thriller, Disaster | Complexity 2/3
 The Andromeda Evolution | Daniel H. Wilson | Scifi | Thriller, Disaster | Complexity 2/3
 
@@ -244,6 +275,7 @@ Beast | Peter Benchley | Thriller | Creature, Adventure | Violence 1/3
 
 Ready Player One | Ernest Cline | Scifi | Adventure | Language 2/3
 Ready Player Two | Ernest Cline | Scifi | Adventure | Language 2/3
+
 Armada | Ernest Cline | Scifi | Adventure | Violence 1/3
 
 Revenge of Magic | James Riley | Fantasy | Adventure | Dark 1/3
@@ -309,6 +341,7 @@ The Garden of Rama | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2
 Rama Revealed | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3
 
 The Martian | Andy Weir | Scifi | Space Exploration, Survival | Language 2/3
+
 Project Hail Mary | Andy Weir | Scifi | Space Exploration, Survival | Language 1/3
 
 Meg | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
@@ -335,6 +368,7 @@ Critical Mass | Daniel Suarez | Scifi | Space Exploration, Thriller | Complexity
 
 Lock In | John Scalzi | Scifi | Mystery, Thriller | Language 2/3
 Head On | John Scalzi | Scifi | Mystery, Thriller | Language 2/3
+
 The Kaiju Preservation Society | John Scalzi | Scifi | Creature, Comedy | Language 2/3
 
 The Hobbit | J.R.R. Tolkien | Fantasy | Adventure, Classic | Complexity 1/3
@@ -406,7 +440,9 @@ Cytonic | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
 Defiant | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
 
 Elantris | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3
+
 Warbreaker | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 1/3
+
 Tress of the Emerald Sea | Brandon Sanderson | Fantasy | Adventure, Comedy | Complexity 1/3
 
 Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
@@ -414,6 +450,7 @@ Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
 State of Fear | Michael Crichton | Thriller | Technology | Violence 1/3
 
 The War of the Worlds | H.G. Wells | Scifi | Aliens, Classic | Violence 1/3
+
 Journey to the Center of the Earth | Jules Verne | Scifi | Adventure, Classic | Complexity 1/3
 
 Stormbreaker | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
@@ -434,8 +471,11 @@ The Count of Monte Cristo | Alexandre Dumas | Literary | Adventure, Historical, 
 Hatchet | Gary Paulsen | Literary | Survival, Adventure
 
 The Phantom Tollbooth | Norton Juster | Fantasy | Adventure, Comedy, Classic
+
 Charlie and the Chocolate Factory | Roald Dahl | Fantasy | Comedy, Classic
+
 Matilda | Roald Dahl | Fantasy | Comedy, Classic
+
 Diary of a Wimpy Kid | Jeff Kinney | Literary | Comedy
 Diary of a Wimpy Kid: Rodrick Rules | Jeff Kinney | Literary | Comedy
 Diary of a Wimpy Kid: The Last Straw | Jeff Kinney | Literary | Comedy
@@ -451,6 +491,7 @@ Diary of a Wimpy Kid: Double Down | Jeff Kinney | Literary | Comedy
 The Sword of Summer | Rick Riordan | Fantasy | Adventure, Mythology
 The Hammer of Thor | Rick Riordan | Fantasy | Adventure, Mythology
 The Ship of the Dead | Rick Riordan | Fantasy | Adventure, Mythology
+
 The Hidden Oracle | Rick Riordan | Fantasy | Adventure, Mythology
 The Dark Prophecy | Rick Riordan | Fantasy | Adventure, Mythology
 The Burning Maze | Rick Riordan | Fantasy | Adventure, Mythology
@@ -491,9 +532,13 @@ The Last Kids on Earth and the Zombie Parade | Max Brallier | Literary | Comedy,
 The Last Kids on Earth and the Nightmare King | Max Brallier | Literary | Comedy, Monsters
 
 The BFG | Roald Dahl | Fantasy | Comedy, Classic
+
 James and the Giant Peach | Roald Dahl | Fantasy | Comedy, Classic
+
 The Witches | Roald Dahl | Fantasy | Comedy, Classic
+
 Fantastic Mr Fox | Roald Dahl | Fantasy | Comedy, Classic
+
 Danny the Champion of the World | Roald Dahl | Literary | Classic
 
 Pirate Latitudes | Michael Crichton | Thriller | Adventure, Historical | Violence 2/3
@@ -528,7 +573,7 @@ Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
   <!-- Screen 1: start -->
   <section class="screen" id="screen-start">
     <h1>Next Read</h1>
-    <p class="lede">Tell us as many books or genres as you love. We'll suggest your top 3 next reads and a genre to explore.</p>
+    <p class="lede">Tell us as many books or genres as you love. We'll suggest your top 25 next reads and a genre to explore.</p>
     <button class="primary" id="btn-start" disabled>Start</button>
     <div class="status" id="db-status"></div>
   </section>
@@ -553,7 +598,8 @@ Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
 
   <!-- Screen 3: results -->
   <section class="screen" id="screen-results" hidden>
-    <h2>Your top 3 next reads</h2>
+    <h2>Your top 25 next reads</h2>
+    <p class="lede" style="margin-bottom:16px">Click a book to see more.</p>
     <p class="notice" id="notice" role="status" hidden></p>
     <div class="cards" id="book-recs"></div>
 
@@ -570,7 +616,7 @@ Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
 
 <script>
 /* ---------- Config ---------- */
-const MAX_BOOK_RECS = 3;
+const MAX_BOOK_RECS = 25;
 // How much each shared feature counts toward a match.
 const WEIGHTS = { genre: 2, subgenre: 3, author: 2 };
 // Penalty per full level of difference (on the 0–1 scale) between a book's flags
@@ -610,14 +656,19 @@ const splitList = (s) => (s || '').split(',').map((x) => x.trim()).filter(Boolea
 
 /* ---------- Database ---------- */
 // Line format: Title | Author | Genre | Subgenre, Subgenre | FLAG 1/3, FLAG 2/3
+// A blank line starts a new series; books in a series are listed in reading order.
 function parseDb(text) {
+  let series = 0, pos = 0, gap = true;
   return text.split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line && !line.startsWith('#'))
+    .filter((line) => !line.startsWith('#'))
     .map((line) => {
+      if (!line) { gap = true; return null; }
+      if (gap) { series++; pos = 0; gap = false; }
       const [title = '', author = '', genre = '', subs = '', flags = ''] = line.split('|').map((f) => f.trim());
-      return { title, author, genre, subgenres: splitList(subs), flags: splitList(flags).map(parseFlag) };
+      return { title, author, genre, subgenres: splitList(subs), flags: splitList(flags).map(parseFlag), series, seriesPos: pos++ };
     })
+    .filter(Boolean)
     // Drop empty and duplicate titles (first entry wins).
     .filter((b, i, all) => b.title && all.findIndex((o) => norm(o.title) === norm(b.title)) === i);
 }
@@ -849,12 +900,28 @@ function scoreBook(b, prefs = flagPreferences()) {
 
 const isUnavailable = (b) => state.entered.has(norm(b.title)) || state.ratings.has(norm(b.title));
 
-// Best books to read next. Always fills up to `count` while unread books remain:
-// related books first, then fresh picks over repeats.
-function recommendBooks(count, skip = new Set()) {
+// The one book a series can offer: the first unread book after the furthest one
+// the reader has entered or marked as read (or the first book, if none).
+function seriesPicks(skip) {
+  const furthest = new Map();
+  for (const b of state.books) {
+    if (isUnavailable(b)) furthest.set(b.series, Math.max(furthest.get(b.series) ?? -1, b.seriesPos));
+  }
+  const picks = new Map();
+  for (const b of state.books) {
+    if (picks.has(b.series) || isUnavailable(b) || skip.has(norm(b.title))) continue;
+    if (b.seriesPos > (furthest.get(b.series) ?? -1)) picks.set(b.series, b);
+  }
+  return [...picks.values()];
+}
+
+// Best books to read next, at most one per series (and none from skipSeries).
+// Always fills up to `count` while unread books remain: related books first,
+// then fresh picks over repeats.
+function recommendBooks(count, skip = new Set(), skipSeries = new Set()) {
   const prefs = flagPreferences();
-  return state.books
-    .filter((b) => !isUnavailable(b) && !skip.has(norm(b.title)))
+  return seriesPicks(skip)
+    .filter((b) => !skipSeries.has(b.series))
     .map((b) => ({ book: b, ...scoreBook(b, prefs) }))
     .sort((a, z) =>
       (z.match > 0) - (a.match > 0) ||
@@ -900,9 +967,14 @@ function el(tag, cls, text) {
   return e;
 }
 
-function bookCard({ book, reasons }) {
-  const c = el('div', 'card');
-  c.appendChild(el('div', 'title', book.title));
+// One list row: the title, which opens to show the full description.
+function bookCard({ book, reasons }, rank) {
+  const row = el('details', 'card rec');
+  const summary = el('summary');
+  summary.append(el('span', 'rank', String(rank)), el('span', 'title', book.title));
+  row.appendChild(summary);
+  const c = el('div', 'rec-body');
+  row.appendChild(c);
   c.appendChild(el('div', 'meta', [book.author, book.genre, book.subgenres.join(', ')].filter(Boolean).join(' · ')));
   const flags = book.flags.filter((f) => f.level > 0);
   if (flags.length) {
@@ -936,14 +1008,14 @@ function bookCard({ book, reasons }) {
   });
   actions.appendChild(readBtn);
   c.appendChild(actions);
-  return c;
+  return row;
 }
 
 function renderBooks() {
   const box = $('book-recs');
   box.innerHTML = '';
   if (!state.current.length) box.appendChild(el('p', 'empty', "You've read everything in the database! Add more books to get new picks."));
-  for (const rec of state.current) box.appendChild(bookCard(rec));
+  state.current.forEach((rec, i) => box.appendChild(bookCard(rec, i + 1)));
 }
 
 function renderGenre() {
@@ -981,7 +1053,8 @@ function rateBook(book, rating) {
 
   const i = state.current.findIndex((r) => r.book === book);
   const onScreen = new Set(state.current.map((r) => norm(r.book.title)));
-  const [next] = recommendBooks(1, onScreen);
+  const otherSeries = new Set(state.current.filter((r) => r.book !== book).map((r) => r.book.series));
+  const [next] = recommendBooks(1, onScreen, otherSeries);
   if (i !== -1) {
     if (next) { state.current[i] = next; state.recommended.add(norm(next.book.title)); }
     else state.current.splice(i, 1);
