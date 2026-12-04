@@ -142,11 +142,11 @@
   button.rate { font-weight: bold; border-color: transparent; }
   button.rate:hover { filter: brightness(1.15); }
   button.rate:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  button.rate-awful   { background: #d32f2f; color: #fff; }
-  button.rate-bad     { background: #f4a3a3; color: #4a0000; }
-  button.rate-fine    { background: #ffd400; color: #0b0b0b; }
-  button.rate-good    { background: #a5e6a5; color: #0b3d12; }
-  button.rate-amazing { background: #2e9e3e; color: #fff; }
+  .rate-awful         { background: #d32f2f; color: #fff; }
+  .rate-bad           { background: #f4a3a3; color: #4a0000; }
+  .rate-fine          { background: #ffd400; color: #0b0b0b; }
+  .rate-good          { background: #a5e6a5; color: #0b3d12; }
+  .rate-amazing       { background: #2e9e3e; color: #fff; }
   .notice { border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; margin: 0 0 12px; }
   .notice[hidden] { display: none; }
   .chip.rated { border-color: var(--accent); }
@@ -163,7 +163,9 @@
     font-weight: bold;
   }
   details.rec > summary::-webkit-details-marker { display: none; }
-  details.rec > summary::after { content: "+"; margin-left: auto; color: var(--muted); font-weight: normal; }
+  details.rec > summary::after { content: "+"; width: 1ch; text-align: center; color: var(--muted); font-weight: normal; }
+  /* Projected enjoyment badge, pushed to the right next to the +/− toggle. */
+  .enjoy { margin-left: auto; font-size: 0.75rem; font-weight: bold; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
   details.rec[open] > summary::after { content: "\2212"; }
   details.rec > summary:hover { color: var(--accent); }
   details.rec > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
@@ -573,7 +575,7 @@ Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
   <!-- Screen 1: start -->
   <section class="screen" id="screen-start">
     <h1>Next Read</h1>
-    <p class="lede">Tell us as many books or genres as you love. We'll suggest your top 25 next reads and a genre to explore.</p>
+    <p class="lede">Tell us as many books or genres as you love. We'll suggest your top 10 next reads and a genre to explore.</p>
     <button class="primary" id="btn-start" disabled>Start</button>
     <div class="status" id="db-status"></div>
   </section>
@@ -598,7 +600,7 @@ Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
 
   <!-- Screen 3: results -->
   <section class="screen" id="screen-results" hidden>
-    <h2>Your top 25 next reads</h2>
+    <h2>Your top 10 next reads</h2>
     <p class="lede" style="margin-bottom:16px">Click a book to see more.</p>
     <p class="notice" id="notice" role="status" hidden></p>
     <div class="cards" id="book-recs"></div>
@@ -616,7 +618,7 @@ Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
 
 <script>
 /* ---------- Config ---------- */
-const MAX_BOOK_RECS = 25;
+const MAX_BOOK_RECS = 10;
 // How much each shared feature counts toward a match.
 const WEIGHTS = { genre: 2, subgenre: 3, author: 2 };
 // Penalty per full level of difference (on the 0–1 scale) between a book's flags
@@ -750,10 +752,10 @@ function resolve(text) {
 
 function describe(r) {
   switch (r.kind) {
-    case 'book': return `Book: ${r.book.title}${r.book.author ? ' by ' + r.book.author : ''}`;
-    case 'genre': return `Genre: ${r.label}`;
-    case 'subgenre': return `Subgenre: ${r.label}`;
-    default: return 'Not in the database yet — try another title or genre.';
+    case 'book': return `✓ ${r.book.title}${r.book.author ? ' by ' + r.book.author : ''}`;
+    case 'genre':
+    case 'subgenre': return `✓ ${r.label} books`;
+    default: return "We don't have that one yet. Try another title or genre.";
   }
 }
 
@@ -874,17 +876,30 @@ function addToProfile(resolved) {
   }
 }
 
-const FEATURE_LABEL = { g: 'genre', s: 'subgenre', a: 'author' };
+// Plain-English reason for a recommendation, e.g.
+// "Because you liked Dystopian and Scifi books and Neal Shusterman".
+function reasonText(reasons) {
+  const and = (xs) => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+  const kinds = reasons.filter((r) => r.kind !== 'a').map((r) => r.name);
+  const author = reasons.find((r) => r.kind === 'a');
+  const parts = [];
+  if (kinds.length) parts.push(and(kinds) + ' books');
+  if (author) parts.push(author.name);
+  return parts.length ? 'Because you liked ' + parts.join(' and ') : '';
+}
 
 // match = how much the book shares with the profile; score = match minus flag mismatch.
 function scoreBook(b, prefs = flagPreferences()) {
   let match = 0;
   const reasons = [];
+  // Display names as written in the book list (keys are lower-cased).
+  const names = new Map([['g:' + norm(b.genre), b.genre], ['a:' + norm(b.author), b.author],
+    ...b.subgenres.map((x) => ['s:' + norm(x), x])]);
   for (const [key] of bookFeatures(b)) {
     const w = state.profile.get(key);
     if (!w) continue;
     match += w;
-    if (w > 0) reasons.push({ w, text: `${FEATURE_LABEL[key[0]]}: ${key.slice(2)}` });
+    if (w > 0) reasons.push({ w, kind: key[0], name: names.get(key) || key.slice(2) });
   }
   reasons.sort((a, z) => z.w - a.w);
 
@@ -895,7 +910,7 @@ function scoreBook(b, prefs = flagPreferences()) {
       penalty += Math.abs((levels[name] || 0) - (prefs[name] || 0)) * FLAG_WEIGHT;
     }
   }
-  return { match, score: match - penalty, reasons: reasons.slice(0, 3).map((r) => r.text) };
+  return { match, score: match - penalty, reasons: reasons.slice(0, 3) };
 }
 
 const isUnavailable = (b) => state.entered.has(norm(b.title)) || state.ratings.has(norm(b.title));
@@ -918,11 +933,24 @@ function seriesPicks(skip) {
 // Best books to read next, at most one per series (and none from skipSeries).
 // Always fills up to `count` while unread books remain: related books first,
 // then fresh picks over repeats.
+// Projected enjoyment, as one of the rating labels: how a book's score compares
+// with the best-scoring book still available (which projects as Amazing).
+// Bad/Awful are kept for books that score at or below zero (clashing content flags).
+const PROJECTION = [[0.7, 'Amazing'], [0.4, 'Good'], [0.15, 'Fine'], [-0.15, 'Bad']];
+function project(score, best) {
+  if (best <= 0) return 'Fine';
+  const fit = score / best;
+  for (const [min, label] of PROJECTION) if (fit >= min) return label;
+  return 'Awful';
+}
+
 function recommendBooks(count, skip = new Set(), skipSeries = new Set()) {
   const prefs = flagPreferences();
+  let best = 0;
+  for (const b of state.books) if (!isUnavailable(b)) best = Math.max(best, scoreBook(b, prefs).score);
   return seriesPicks(skip)
     .filter((b) => !skipSeries.has(b.series))
-    .map((b) => ({ book: b, ...scoreBook(b, prefs) }))
+    .map((b) => { const r = scoreBook(b, prefs); return { book: b, ...r, projected: project(r.score, best) }; })
     .sort((a, z) =>
       (z.match > 0) - (a.match > 0) ||
       state.recommended.has(norm(a.book.title)) - state.recommended.has(norm(z.book.title)) ||
@@ -968,10 +996,12 @@ function el(tag, cls, text) {
 }
 
 // One list row: the title, which opens to show the full description.
-function bookCard({ book, reasons }, rank) {
+function bookCard({ book, reasons, projected }, rank) {
   const row = el('details', 'card rec');
   const summary = el('summary');
-  summary.append(el('span', 'rank', String(rank)), el('span', 'title', book.title));
+  const badge = el('span', `enjoy rate-${projected.toLowerCase()}`, projected);
+  badge.title = `Projected enjoyment: ${projected}`;
+  summary.append(el('span', 'rank', String(rank)), el('span', 'title', book.title), badge);
   row.appendChild(summary);
   const c = el('div', 'rec-body');
   row.appendChild(c);
@@ -983,7 +1013,8 @@ function bookCard({ book, reasons }, rank) {
     for (const f of flags) chips.appendChild(flagBadge(f));
     c.appendChild(chips);
   }
-  if (reasons.length) c.appendChild(el('div', 'why', 'Because of ' + reasons.join(', ')));
+  const why = reasonText(reasons);
+  if (why) c.appendChild(el('div', 'why', why));
 
   // "Read it already" -> rating buttons.
   const actions = el('div', 'card-actions');
@@ -1014,7 +1045,7 @@ function bookCard({ book, reasons }, rank) {
 function renderBooks() {
   const box = $('book-recs');
   box.innerHTML = '';
-  if (!state.current.length) box.appendChild(el('p', 'empty', "You've read everything in the database! Add more books to get new picks."));
+  if (!state.current.length) box.appendChild(el('p', 'empty', "You've read everything on the list! Check back when more books are added."));
   state.current.forEach((rec, i) => box.appendChild(bookCard(rec, i + 1)));
 }
 
@@ -1024,9 +1055,8 @@ function renderGenre() {
   const g = recommendGenre();
   if (!g) { box.appendChild(el('p', 'empty', 'Nothing new to suggest yet.')); return; }
   const c = el('div', 'card');
-  c.appendChild(el('div', 'kind', g.kind));
   c.appendChild(el('div', 'title', g.label));
-  c.appendChild(el('div', 'meta', [g.parent, g.example && 'e.g. ' + g.example].filter(Boolean).join(' · ')));
+  if (g.example) c.appendChild(el('div', 'why', `Start with ${g.example}`));
   box.appendChild(c);
 }
 
