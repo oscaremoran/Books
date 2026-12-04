@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Read</title>
+<style>
+  /* Yellow on black. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --surface: #171717;
+    --ink: #f5f5f0;
+    --muted: #a3a39a;
+    --line: #333330;
+    --accent: #ffd400;
+    --accent-ink: #0b0b0b;
+    --warn: #ffd400;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 Georgia, "Iowan Old Style", serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px; }
+  h1 { font-size: 2.6rem; margin: 0 0 8px; letter-spacing: -0.02em; color: var(--accent); }
+  h2 { font-size: 1.5rem; margin: 0 0 16px; }
+  h3 { font-size: 1.1rem; margin: 32px 0 12px; color: var(--accent); }
+  p.lede { color: var(--muted); margin: 0 0 32px; }
+  .screen[hidden] { display: none; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 10px 20px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:not(.primary):hover { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 4px; }
+  input[type=text] {
+    width: 100%;
+    font: inherit;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  input[type=text]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .segmented { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .segmented label { margin: 0; }
+  .segmented input { position: absolute; opacity: 0; pointer-events: none; }
+  .segmented span {
+    display: block;
+    min-width: 44px;
+    padding: 8px 0;
+    text-align: center;
+    cursor: pointer;
+    color: var(--ink);
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+  }
+  .segmented label:first-child span { border-left: 0; }
+  .segmented input:checked + span { background: var(--accent); color: var(--accent-ink); }
+  .segmented input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .hint { font-size: 0.85rem; color: var(--muted); min-height: 1.3em; margin-bottom: 16px; }
+  .hint.warn { color: var(--warn); }
+
+  .status { font-size: 0.9rem; color: var(--muted); margin-top: 24px; }
+  .status.warn { color: var(--warn); }
+
+  .cards { display: grid; gap: 12px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .card .title { font-weight: bold; }
+  .card .meta { color: var(--muted); font-size: 0.9rem; }
+  .card .why { font-size: 0.85rem; margin-top: 6px; }
+  .card .warning { margin-top: 10px; font-size: 0.75rem; font-weight: bold; letter-spacing: 0.12em; color: var(--warn); }
+  .card .flags { margin-top: 4px; }
+  .flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    border-radius: 4px;
+    padding: 3px 8px;
+    border: 2px solid transparent;
+  }
+  .flag::before { content: "⚑"; }
+  /* Level meter: three pips, filled up to the level. */
+  .pips { display: inline-flex; gap: 2px; margin-left: 2px; }
+  .pip { width: 6px; height: 10px; border-radius: 1px; border: 1px solid currentColor; }
+  .pip.on { background: currentColor; }
+  /* Shade = level: 1 pale, 2 vivid, 3 deep (with a bright outline so it stands out on black). */
+  .flag.violence.l1   { background: #ffd6d6; color: #7a0000; }
+  .flag.violence.l2   { background: #e53935; color: #fff; }
+  .flag.violence.l3   { background: #5c0000; color: #fff; border-color: #ff5252; }
+  .flag.dark.l1       { background: #e0e0e0; color: #111; }
+  .flag.dark.l2       { background: #616161; color: #fff; }
+  .flag.dark.l3       { background: #000;    color: #fff; border-color: #bdbdbd; }
+  .flag.complexity.l1 { background: #d6e8ff; color: #0a2f66; }
+  .flag.complexity.l2 { background: #1e88e5; color: #fff; }
+  .flag.complexity.l3 { background: #0a2a5c; color: #fff; border-color: #64b5f6; }
+  .flag.language.l1   { background: #d8f5d8; color: #0b4d14; }
+  .flag.language.l2   { background: #2e9e3e; color: #fff; }
+  .flag.language.l3   { background: #0b3d12; color: #fff; border-color: #66d17a; }
+  .flag.other.l1      { background: #ece6db; color: #3a332b; }
+  .flag.other.l2      { background: #9a8c7e; color: #fff; }
+  .flag.other.l3      { background: #3a322a; color: #fff; border-color: #b8a99a; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-size: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 2px 10px;
+    background: var(--surface);
+  }
+  .empty { color: var(--muted); font-style: italic; }
+  .card .kind { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+  .card-actions { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+  button.small { padding: 5px 12px; font-size: 0.85rem; }
+  button.link { border-color: transparent; background: none; color: var(--muted); text-decoration: underline; }
+  .rate-prompt { font-size: 0.9rem; margin-bottom: 8px; }
+  .rate-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* Rating buttons, red (Awful) to green (Amazing). */
+  button.rate { font-weight: bold; border-color: transparent; }
+  button.rate:hover { filter: brightness(1.15); }
+  button.rate:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  button.rate-awful   { background: #d32f2f; color: #fff; }
+  button.rate-bad     { background: #f4a3a3; color: #4a0000; }
+  button.rate-fine    { background: #ffd400; color: #0b0b0b; }
+  button.rate-good    { background: #a5e6a5; color: #0b3d12; }
+  button.rate-amazing { background: #2e9e3e; color: #fff; }
+  .notice { border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; margin: 0 0 12px; }
+  .notice[hidden] { display: none; }
+  .chip.rated { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<!-- Edit the book list below. -->
+<script type="text/plain" id="db">
+# ============================ BOOK DATABASE ============================
+# One book per line, fields separated by " | ":
+#   Title | Author | Genre | Subgenres (comma-separated) | Flags (comma-separated, optional)
+# Flags are content markers with a level, e.g. VIOLENCE 2/3, DARK 1/3.
+#   A flag with no level counts as fully present; a missing flag counts as 0.
+# Lines starting with # and blank lines are ignored. Matching is case-insensitive.
+# ======================================================================
+
+Scythe | Neal Shusterman | Scifi | Dystopian | Violence 2/3
+Thunderhead | Neal Shusterman | Scifi | Dystopian | Violence 2/3
+The Toll | Neal Shusterman | Scifi | Dystopian | Violence 2/3, Complexity 2/3
+
+The Way of Kings (Stormlight #1) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
+Words of Radiance (Stormlight #2) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
+Oathbringer (Stormlight #3) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3
+Rhythm of War (Stormlight #4) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3
+Wind and Truth (Stormlight #5) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3
+
+The Final Empire | Brandon Sanderson | Fantasy | Epic Fantasy, Heist | Complexity 1/3, Violence 2/3
+The Well of Ascension | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
+The Hero of Ages | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
+The Alloy of Law | Brandon Sanderson | Fantasy | Epic Fantasy, Western | Complexity 1/3, Violence 1/3
+Shadows of Self | Brandon Sanderson | Fantasy | Epic Fantasy, Mystery | Complexity 1/3, Violence 2/3
+The Bands of Mourning | Brandon Sanderson | Fantasy | Epic Fantasy, Adventure | Complexity 1/3, Violence 1/3
+The Lost Metal | Brandon Sanderson | Fantasy | Epic Fantasy, Mystery | Complexity 2/3, Violence 2/3
+
+The Rithmatist | Brandon Sanderson | Fantasy | Magic School, Mystery | Complexity 1/3
+
+Upgrade | Blake Crouch | Scifi | Dystopian | Dark 2/3
+Recursion | Blake Crouch | Scifi | Thriller | Dark 3/3
+
+The Terminal List | Jack Carr | Thriller | Military | Violence 3/3
+True Believer | Jack Carr | Thriller | Military | Violence 3/3
+Savage Son | Jack Carr | Thriller | Military | Violence 3/3
+The Devil's Hand | Jack Carr | Thriller | Military | Violence 3/3
+In the Blood | Jack Carr | Thriller | Military | Violence 3/3
+Only the Dead | Jack Carr | Thriller | Military | Violence 3/3
+Red Sky Mourning | Jack Carr | Thriller | Military | Violence 3/3
+
+Red Rising | Pierce Brown | Scifi | Dystopian | Violence 3/3
+Golden Son | Pierce Brown | Scifi | Dystopian | Violence 3/3
+Morning Star | Pierce Brown | Scifi | Dystopian | Violence 3/3
+Iron Gold | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Complexity 2/3
+Dark Age | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Dark 3/3, Complexity 2/3
+Light Bringer | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Complexity 2/3
+
+The Merchant of Death (Pendragon #1) | D.J. MacHale | Fantasy | Adventure
+The Lost City of Faar (Pendragon #2) | D.J. MacHale | Fantasy | Adventure
+The Never War (Pendragon #3) | D.J. MacHale | Fantasy | Adventure
+The Reality Bug (Pendragon #4) | D.J. MacHale | Fantasy | Adventure
+Black Water (Pendragon #5) | D.J. MacHale | Fantasy | Adventure
+The Rivers of Zadaa (Pendragon #6) | D.J. MacHale | Fantasy | Adventure
+The Quillan Games (Pendragon #7) | D.J. MacHale | Fantasy | Adventure
+The Pilgrims of Rayne (Pendragon #8) | D.J. MacHale | Fantasy | Adventure
+Raven Rise (Pendragon #9) | D.J. MacHale | Fantasy | Adventure | Dark 1/3
+The Soldiers of Halla (Pendragon #10) | D.J. MacHale | Fantasy | Adventure | Dark 1/3
+
+The Lightning Thief (Percy Jackson #1) | Rick Riordan | Fantasy | Adventure, Mythology
+The Sea of Monsters (Percy Jackson #2) | Rick Riordan | Fantasy | Adventure, Mythology
+The Titan's Curse (Percy Jackson #3) | Rick Riordan | Fantasy | Adventure, Mythology
+The Battle of the Labyrinth (Percy Jackson #4) | Rick Riordan | Fantasy | Adventure, Mythology
+The Last Olympian (Percy Jackson #5) | Rick Riordan | Fantasy | Adventure, Mythology | Violence 1/3
+The Chalice of the Gods (Percy Jackson #6) | Rick Riordan | Fantasy | Adventure, Mythology
+Wrath of the Triple Goddess (Percy Jackson #7) | Rick Riordan | Fantasy | Adventure, Mythology
+
+Harry Potter and the Sorcerer's Stone | J.K. Rowling | Fantasy | Adventure, Magic School
+Harry Potter and the Chamber of Secrets | J.K. Rowling | Fantasy | Adventure, Magic School
+Harry Potter and the Prisoner of Azkaban | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 1/3
+Harry Potter and the Goblet of Fire | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 1/3
+Harry Potter and the Order of the Phoenix | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3
+Harry Potter and the Half-Blood Prince | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3
+Harry Potter and the Deathly Hallows | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3, Violence 1/3
+
+Prey | Michael Crichton | Scifi | Thriller | Dark 2/3
+The Great Train Robbery | Michael Crichton | Historical | Adventure | Complexity 1/3
+Jurassic Park | Michael Crichton | Scifi | Adventure | Violence 2/3
+The Lost World | Michael Crichton | Scifi | Adventure | Violence 2/3
+Micro | Michael Crichton | Scifi | Adventure | Dark 2/3
+Sphere | Michael Crichton | Scifi | Thriller | Dark 2/3
+Timeline | Michael Crichton | Scifi | Adventure, Time Travel | Violence 2/3
+Eruption | Michael Crichton | Thriller | Disaster, Adventure | Violence 1/3
+The Andromeda Strain | Michael Crichton | Scifi | Thriller, Disaster | Complexity 2/3
+The Andromeda Evolution | Daniel H. Wilson | Scifi | Thriller, Disaster | Complexity 2/3
+
+Beast | Peter Benchley | Thriller | Creature, Adventure | Violence 1/3
+
+Ready Player One | Ernest Cline | Scifi | Adventure | Language 2/3
+Ready Player Two | Ernest Cline | Scifi | Adventure | Language 2/3
+Armada | Ernest Cline | Scifi | Adventure | Violence 1/3
+
+Revenge of Magic | James Riley | Fantasy | Adventure | Dark 1/3
+The Last Dragon | James Riley | Fantasy | Adventure | Dark 1/3
+The Future King | James Riley | Fantasy | Adventure | Dark 1/3
+The Timeless One | James Riley | Fantasy | Adventure | Dark 1/3
+The Final Spell | James Riley | Fantasy | Adventure | Dark 1/3
+
+Ender's Game | Orson Scott Card | Scifi | Adventure | Language 1/3
+Speaker for the Dead | Orson Scott Card | Scifi | Space Opera | Complexity 2/3
+Xenocide | Orson Scott Card | Scifi | Space Opera | Complexity 3/3
+Children of the Mind | Orson Scott Card | Scifi | Space Opera | Complexity 3/3
+
+The Maze Runner | James Dashner | Scifi | Thriller | Dark 2/3
+The Scorch Trials | James Dashner | Scifi | Thriller, Dystopian | Dark 2/3, Violence 2/3
+The Death Cure | James Dashner | Scifi | Thriller, Dystopian | Dark 2/3, Violence 2/3
+
+The Golden Compass (His Dark Materials #1) | Philip Pullman | Fantasy | Adventure | Dark 2/3
+The Subtle Knife (His Dark Materials #2) | Philip Pullman | Fantasy | Adventure | Dark 3/3
+The Amber Spyglass (His Dark Materials #3) | Philip Pullman | Fantasy | Adventure | Dark 3/3, Complexity 2/3
+
+The Ruins of Gorlan (Ranger's Apprentice #1) | John Flanagan | Fantasy | Adventure
+The Burning Bridge (Ranger's Apprentice #2) | John Flanagan | Fantasy | Adventure
+The Icebound Land (Ranger's Apprentice #3) | John Flanagan | Fantasy | Adventure
+The Battle for Skandia (Ranger's Apprentice #4) | John Flanagan | Fantasy | Adventure | Violence 1/3
+The Sorcerer of the North (Ranger's Apprentice #5) | John Flanagan | Fantasy | Adventure
+The Siege of Macindaw (Ranger's Apprentice #6) | John Flanagan | Fantasy | Adventure | Violence 1/3
+Erak's Ransom (Ranger's Apprentice #7) | John Flanagan | Fantasy | Adventure
+The Kings of Clonmel (Ranger's Apprentice #8) | John Flanagan | Fantasy | Adventure
+Halt's Peril (Ranger's Apprentice #9) | John Flanagan | Fantasy | Adventure
+The Emperor of Nihon-Ja (Ranger's Apprentice #10) | John Flanagan | Fantasy | Adventure
+The Lost Stories (Ranger's Apprentice #11) | John Flanagan | Fantasy | Adventure
+The Royal Ranger (Ranger's Apprentice #12) | John Flanagan | Fantasy | Adventure
+
+The Dragonet Prophecy (Wings of Fire #1) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Lost Heir (Wings of Fire #2) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Hidden Kingdom (Wings of Fire #3) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Dark Secret (Wings of Fire #4) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Brightest Night (Wings of Fire #5) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+Moon Rising (Wings of Fire #6) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+Winter Turning (Wings of Fire #7) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+Escaping Peril (Wings of Fire #8) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+Talons of Power (Wings of Fire #9) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+Darkness of Dragons (Wings of Fire #10) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Lost Continent (Wings of Fire #11) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Hive Queen (Wings of Fire #12) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Poison Jungle (Wings of Fire #13) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Dangerous Gift (Wings of Fire #14) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+The Flames of Hope (Wings of Fire #15) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
+
+A World without Heroes | Brandon Mull | Fantasy | Adventure | Violence 1/3
+Seeds of Rebellion | Brandon Mull | Fantasy | Adventure | Violence 1/3
+Chasing the Prophecy | Brandon Mull | Fantasy | Adventure | Violence 1/3
+
+Fragment | Warren Fahy | Scifi | Adventure | Violence 2/3
+Pandemonium | Warren Fahy | Scifi | Adventure | Violence 2/3
+
+I, Robot | Isaac Asimov | Scifi | Robots, Classic | Complexity 1/3
+
+Rendezvous with Rama | Arthur C. Clarke | Scifi | Space Exploration, Classic | Complexity 2/3
+Rama II | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3
+The Garden of Rama | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3
+Rama Revealed | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3
+
+The Martian | Andy Weir | Scifi | Space Exploration, Survival | Language 2/3
+Project Hail Mary | Andy Weir | Scifi | Space Exploration, Survival | Language 1/3
+
+Meg | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
+The Trench | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
+Meg: Primal Waters | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
+Meg: Hell's Aquarium | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
+Meg: Nightstalkers | Steve Alten | Thriller | Creature, Adventure | Violence 3/3
+Meg: Generations | Steve Alten | Thriller | Creature, Adventure | Violence 3/3
+
+Illuminae | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3
+Gemina | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3
+Obsidio | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3
+
+The Hunger Games | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 2/3
+Catching Fire | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 2/3
+Mockingjay | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 3/3, Dark 2/3
+
+Winter World | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3
+The Solar War | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3
+The Lost Colony | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3
+
+Delta-v | Daniel Suarez | Scifi | Space Exploration, Thriller | Complexity 2/3
+Critical Mass | Daniel Suarez | Scifi | Space Exploration, Thriller | Complexity 2/3
+
+Lock In | John Scalzi | Scifi | Mystery, Thriller | Language 2/3
+Head On | John Scalzi | Scifi | Mystery, Thriller | Language 2/3
+The Kaiju Preservation Society | John Scalzi | Scifi | Creature, Comedy | Language 2/3
+
+The Hobbit | J.R.R. Tolkien | Fantasy | Adventure, Classic | Complexity 1/3
+The Lord of the Rings | J.R.R. Tolkien | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 1/3
+
+Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3, Violence 2/3
+Dune Messiah | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
+Children of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
+God Emperor of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
+Heretics of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
+Chapterhouse: Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
+
+Eragon | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 1/3
+Eldest | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3
+Brisingr | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Complexity 2/3
+Inheritance | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Complexity 2/3
+Murtagh | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Dark 1/3
+
+The Hitchhiker's Guide to the Galaxy | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
+The Restaurant at the End of the Universe | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
+Life, the Universe and Everything | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
+So Long, and Thanks for All the Fish | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
+Mostly Harmless | Douglas Adams | Scifi | Comedy, Classic | Language 1/3, Dark 1/3
+
+Fablehaven | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3
+Rise of the Evening Star | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3
+
+The Lost Hero | Rick Riordan | Fantasy | Adventure, Mythology
+The Son of Neptune | Rick Riordan | Fantasy | Adventure, Mythology
+The Mark of Athena | Rick Riordan | Fantasy | Adventure, Mythology
+The House of Hades | Rick Riordan | Fantasy | Adventure, Mythology | Dark 1/3
+The Blood of Olympus | Rick Riordan | Fantasy | Adventure, Mythology
+
+The Red Pyramid | Rick Riordan | Fantasy | Adventure, Mythology
+The Throne of Fire | Rick Riordan | Fantasy | Adventure, Mythology
+The Serpent's Shadow | Rick Riordan | Fantasy | Adventure, Mythology
+
+Keeper of the Lost Cities | Shannon Messenger | Fantasy | Adventure, Magic School
+Exile | Shannon Messenger | Fantasy | Adventure, Magic School
+Everblaze | Shannon Messenger | Fantasy | Adventure, Magic School
+Neverseen | Shannon Messenger | Fantasy | Adventure, Magic School
+Lodestar | Shannon Messenger | Fantasy | Adventure, Magic School
+
+Artemis Fowl | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Arctic Incident | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Eternity Code | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Opal Deception | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+
+The Lion, the Witch and the Wardrobe | C.S. Lewis | Fantasy | Adventure, Classic
+
+Alcatraz Versus the Evil Librarians | Brandon Sanderson | Fantasy | Adventure, Comedy
+The Scrivener's Bones | Brandon Sanderson | Fantasy | Adventure, Comedy
+The Knights of Crystallia | Brandon Sanderson | Fantasy | Adventure, Comedy
+
+Steelheart | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
+Firefight | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
+Calamity | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
+
+Skyward | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+Starsight | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+Cytonic | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+Defiant | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+
+Elantris | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3
+Warbreaker | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 1/3
+Tress of the Emerald Sea | Brandon Sanderson | Fantasy | Adventure, Comedy | Complexity 1/3
+
+Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+
+State of Fear | Michael Crichton | Thriller | Technology | Violence 1/3
+
+The War of the Worlds | H.G. Wells | Scifi | Aliens, Classic | Violence 1/3
+Journey to the Center of the Earth | Jules Verne | Scifi | Adventure, Classic | Complexity 1/3
+
+Stormbreaker | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Point Blanc | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Skeleton Key | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Eagle Strike | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Scorpia | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+
+A Study in Scarlet | Arthur Conan Doyle | Mystery | Detective, Classic
+
+The Count of Monte Cristo | Alexandre Dumas | Historical | Adventure, Classic | Complexity 2/3
+
+Hatchet | Gary Paulsen | Literary | Survival, Adventure
+
+The Phantom Tollbooth | Norton Juster | Fantasy | Adventure, Comedy, Classic
+Charlie and the Chocolate Factory | Roald Dahl | Fantasy | Comedy, Classic
+Matilda | Roald Dahl | Fantasy | Comedy, Classic
+Diary of a Wimpy Kid | Jeff Kinney | Literary | Comedy
+
+</script>
+
+<main>
+
+  <!-- Screen 1: start -->
+  <section class="screen" id="screen-start">
+    <h1>Next Read</h1>
+    <p class="lede">Tell us as many books or genres as you love. We'll suggest your top 3 next reads and a genre to explore.</p>
+    <button class="primary" id="btn-start" disabled>Start</button>
+    <div class="status" id="db-status"></div>
+  </section>
+
+  <!-- Screen 2: input -->
+  <section class="screen" id="screen-input" hidden>
+    <h2>What do you like?</h2>
+    <form id="like-form" autocomplete="off">
+      <p class="hint">Press Return to add another. Press Return on an empty field to get recommendations.</p>
+      <div id="like-fields"></div>
+
+      <div class="row">
+        <button type="submit" class="primary">Get recommendations</button>
+      </div>
+    </form>
+    <datalist id="suggestions"></datalist>
+    <div id="history-wrap" hidden>
+      <h3>Your taste so far</h3>
+      <div class="chips" id="history"></div>
+    </div>
+  </section>
+
+  <!-- Screen 3: results -->
+  <section class="screen" id="screen-results" hidden>
+    <h2>Your top 3 next reads</h2>
+    <p class="notice" id="notice" role="status" hidden></p>
+    <div class="cards" id="book-recs"></div>
+
+    <h3>A genre to try</h3>
+    <div class="cards" id="genre-recs"></div>
+
+    <div class="row" style="margin-top:32px">
+      <button class="primary" id="btn-again">Go again</button>
+      <button id="btn-reset">Start over</button>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ---------- Config ---------- */
+const MAX_BOOK_RECS = 3;
+// How much each shared feature counts toward a match.
+const WEIGHTS = { genre: 2, subgenre: 3, author: 2 };
+// Penalty per full level of difference (on the 0–1 scale) between a book's flags
+// and the flags of books the user liked. 0 disables flag matching.
+const FLAG_WEIGHT = 3;
+// Taste from earlier rounds is kept but faded by this factor each new round.
+const HISTORY_DECAY = 0.5;
+// "Read it already" ratings. weight scales the book's features into the taste profile;
+// negative = steer away. Books rated at or above LIKED_RATING also count toward flag matching.
+const RATINGS = [
+  { label: 'Awful',   weight: -1 },
+  { label: 'Bad',     weight: -0.5 },
+  { label: 'Fine',    weight: 0.25 },
+  { label: 'Good',    weight: 0.75 },
+  { label: 'Amazing', weight: 1.25 },
+];
+const LIKED_RATING = 0.75;
+
+/* ---------- State ---------- */
+const state = {
+  books: [],
+  genres: new Map(),       // norm -> display name
+  subgenres: new Map(),    // norm -> display name
+  profile: new Map(),      // feature key -> weight, accumulated across rounds
+  history: [],             // resolved inputs from all rounds
+  likedBooks: [],          // books entered or rated well, used for flag matching
+  entered: new Set(),      // titles the user typed in (never recommended back)
+  typedGenres: new Set(),  // genre/subgenre names the user typed in directly
+  ratings: new Map(),      // title -> { book, label } for books marked as read
+  recommended: new Set(),  // titles already recommended (avoided while others remain)
+  current: [],             // book recs currently on screen
+};
+
+const $ = (id) => document.getElementById(id);
+const norm = (s) => s.trim().toLowerCase();
+const splitList = (s) => (s || '').split(',').map((x) => x.trim()).filter(Boolean);
+
+/* ---------- Database ---------- */
+// Line format: Title | Author | Genre | Subgenre, Subgenre | FLAG 1/3, FLAG 2/3
+function parseDb(text) {
+  return text.split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .map((line) => {
+      const [title = '', author = '', genre = '', subs = '', flags = ''] = line.split('|').map((f) => f.trim());
+      return { title, author, genre, subgenres: splitList(subs), flags: splitList(flags).map(parseFlag) };
+    })
+    // Drop empty and duplicate titles (first entry wins).
+    .filter((b, i, all) => b.title && all.findIndex((o) => norm(o.title) === norm(b.title)) === i);
+}
+
+// "VIOLENCE 2/3" -> { name: 'VIOLENCE', level: 2, max: 3 }. A bare name counts as fully present.
+function parseFlag(text) {
+  const m = text.match(/^(.+?)\s+(\d+)\s*\/\s*(\d+)$/);
+  if (!m) return { name: text.toUpperCase(), level: 1, max: 1 };
+  return { name: m[1].toUpperCase(), level: Number(m[2]), max: Number(m[3]) || 1 };
+}
+
+// Flag name -> color family. Anything not listed gets a neutral color.
+const FLAG_COLORS = { VIOLENCE: 'violence', DARK: 'dark', DARKNESS: 'dark', COMPLEXITY: 'complexity', COMPLEX: 'complexity', LANGUAGE: 'language', VIOLENT: 'violence' };
+
+// Renders a flag as a colored badge; shade (light/medium/dark) shows the level on a 1–3 scale.
+function flagBadge(f) {
+  const tier = Math.min(3, Math.max(1, Math.ceil((f.level / f.max) * 3)));
+  const name = f.name.charAt(0) + f.name.slice(1).toLowerCase();
+  const badge = el('span', `flag ${FLAG_COLORS[f.name] || 'other'} l${tier}`, name);
+  const pips = el('span', 'pips');
+  for (let i = 1; i <= 3; i++) pips.appendChild(el('span', i <= tier ? 'pip on' : 'pip'));
+  badge.appendChild(pips);
+  badge.title = `${name}: ${['light', 'medium', 'heavy'][tier - 1]}`;
+  return badge;
+}
+
+function loadDb(text) {
+  state.books = parseDb(text);
+  state.genres.clear();
+  state.subgenres.clear();
+  for (const b of state.books) {
+    if (b.genre) state.genres.set(norm(b.genre), b.genre);
+    for (const s of b.subgenres) state.subgenres.set(norm(s), s);
+  }
+
+  const options = [
+    ...state.books.map((b) => b.title),
+    ...state.genres.values(),
+    ...state.subgenres.values(),
+  ];
+  $('suggestions').innerHTML = '';
+  for (const o of new Set(options)) {
+    const opt = document.createElement('option');
+    opt.value = o;
+    $('suggestions').appendChild(opt);
+  }
+
+  const status = $('db-status');
+  if (state.books.length) {
+    status.textContent = `Loaded ${state.books.length} books across ${state.genres.size} genres.`;
+    status.classList.remove('warn');
+    $('btn-start').disabled = false;
+  } else {
+    status.textContent = 'The book database is empty. Add books to the list at the top of index.html.';
+    status.classList.add('warn');
+  }
+}
+
+
+/* ---------- Input resolution ---------- */
+// Turns free text into { kind: 'book' | 'genre' | 'subgenre' | 'unknown', ... }.
+// Exact matches win; then partial title match; then partial genre/subgenre match.
+function resolve(text) {
+  const q = norm(text);
+  if (!q) return { kind: 'unknown', text };
+
+  const exactBook = state.books.find((b) => norm(b.title) === q);
+  if (exactBook) return { kind: 'book', book: exactBook, label: exactBook.title };
+  if (state.genres.has(q)) return { kind: 'genre', key: q, label: state.genres.get(q) };
+  if (state.subgenres.has(q)) return { kind: 'subgenre', key: q, label: state.subgenres.get(q) };
+
+  const partialBook = state.books.find((b) => norm(b.title).includes(q));
+  if (partialBook) return { kind: 'book', book: partialBook, label: partialBook.title };
+  for (const [key, label] of state.genres) if (key.includes(q)) return { kind: 'genre', key, label };
+  for (const [key, label] of state.subgenres) if (key.includes(q)) return { kind: 'subgenre', key, label };
+
+  return { kind: 'unknown', text, label: text };
+}
+
+function describe(r) {
+  switch (r.kind) {
+    case 'book': return `Book: ${r.book.title}${r.book.author ? ' by ' + r.book.author : ''}`;
+    case 'genre': return `Genre: ${r.label}`;
+    case 'subgenre': return `Subgenre: ${r.label}`;
+    default: return 'Not in the database yet — try another title or genre.';
+  }
+}
+
+/* ---------- Input fields (press Return to add more) ---------- */
+let inputCount = 0;
+
+function updateHint(n) {
+  const value = $('like-' + n).value;
+  const hint = $('hint-' + n);
+  if (!value.trim()) { hint.textContent = ''; hint.classList.remove('warn'); return; }
+  const r = resolve(value);
+  hint.textContent = describe(r);
+  hint.classList.toggle('warn', r.kind === 'unknown');
+}
+
+function filledInputs() {
+  return [...$('like-fields').querySelectorAll('input')].filter((i) => i.value.trim());
+}
+
+// Appends one text field and returns it.
+function addField(value = '') {
+  const n = ++inputCount;
+  const box = $('like-fields');
+  const label = el('label', null, `Book or genre #${n}`);
+  label.htmlFor = 'like-' + n;
+  const input = el('input');
+  Object.assign(input, { type: 'text', id: 'like-' + n, value });
+  input.setAttribute('list', 'suggestions');
+  input.addEventListener('input', () => updateHint(n));
+  input.addEventListener('keydown', (e) => onFieldKey(e, n));
+  const hint = el('div', 'hint');
+  hint.id = 'hint-' + n;
+  box.append(label, input, hint);
+  if (value) updateHint(n);
+  return input;
+}
+
+// Removes the last field (used by Backspace on an empty last field).
+function removeLastField() {
+  if (inputCount <= 1) return;
+  const box = $('like-fields');
+  for (let i = 0; i < 3; i++) box.lastChild.remove();
+  inputCount--;
+}
+
+function onFieldKey(e, n) {
+  const input = e.target;
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    if (!input.value.trim()) {
+      // Empty field: submit if anything has been entered.
+      if (filledInputs().length) $('like-form').requestSubmit();
+      return;
+    }
+    const next = $('like-' + (n + 1));
+    (next || addField()).focus();
+  } else if (e.key === 'Backspace' && !input.value && n === inputCount && n > 1) {
+    e.preventDefault();
+    removeLastField();
+    $('like-' + (n - 1)).focus();
+  }
+}
+
+// Clears the fields back to a single empty one.
+function renderFields() {
+  $('like-fields').innerHTML = '';
+  inputCount = 0;
+  addField();
+}
+
+/* ---------- Scoring ---------- */
+function bookFeatures(b) {
+  const f = [];
+  if (b.genre) f.push(['g:' + norm(b.genre), WEIGHTS.genre]);
+  for (const s of b.subgenres) f.push(['s:' + norm(s), WEIGHTS.subgenre]);
+  if (b.author) f.push(['a:' + norm(b.author), WEIGHTS.author]);
+  return f;
+}
+
+// Flag intensities as 0–1 fractions, e.g. { VIOLENCE: 0.67, DARK: 0.33 }.
+function flagLevels(b) {
+  const out = {};
+  for (const f of b.flags) out[f.name] = Math.min(f.level / f.max, 1);
+  return out;
+}
+
+// Average flag intensity across liked books (a missing flag counts as 0).
+// Returns null when the user has only entered genres, so flags don't affect scoring.
+function flagPreferences() {
+  if (!state.likedBooks.length) return null;
+  const sums = {};
+  for (const b of state.likedBooks) {
+    for (const [name, v] of Object.entries(flagLevels(b))) sums[name] = (sums[name] || 0) + v;
+  }
+  for (const name in sums) sums[name] /= state.likedBooks.length;
+  return sums;
+}
+
+// Converts one resolved input into feature weights.
+function inputFeatures(r) {
+  if (r.kind === 'book') return bookFeatures(r.book);
+  if (r.kind === 'genre') return [['g:' + r.key, WEIGHTS.genre * 2]];
+  if (r.kind === 'subgenre') {
+    const f = [['s:' + r.key, WEIGHTS.subgenre * 2]];
+    // Also lean toward the genres this subgenre lives in.
+    for (const b of state.books) {
+      if (b.genre && b.subgenres.some((s) => norm(s) === r.key)) f.push(['g:' + norm(b.genre), 1]);
+    }
+    return f;
+  }
+  return [];
+}
+
+function addToProfile(resolved) {
+  for (const [k, w] of state.profile) state.profile.set(k, w * HISTORY_DECAY);
+  for (const r of resolved) {
+    for (const [k, w] of inputFeatures(r)) state.profile.set(k, (state.profile.get(k) || 0) + w);
+  }
+}
+
+const FEATURE_LABEL = { g: 'genre', s: 'subgenre', a: 'author' };
+
+// match = how much the book shares with the profile; score = match minus flag mismatch.
+function scoreBook(b, prefs = flagPreferences()) {
+  let match = 0;
+  const reasons = [];
+  for (const [key] of bookFeatures(b)) {
+    const w = state.profile.get(key);
+    if (!w) continue;
+    match += w;
+    if (w > 0) reasons.push({ w, text: `${FEATURE_LABEL[key[0]]}: ${key.slice(2)}` });
+  }
+  reasons.sort((a, z) => z.w - a.w);
+
+  let penalty = 0;
+  if (prefs && FLAG_WEIGHT) {
+    const levels = flagLevels(b);
+    for (const name of new Set([...Object.keys(levels), ...Object.keys(prefs)])) {
+      penalty += Math.abs((levels[name] || 0) - (prefs[name] || 0)) * FLAG_WEIGHT;
+    }
+  }
+  return { match, score: match - penalty, reasons: reasons.slice(0, 3).map((r) => r.text) };
+}
+
+const isUnavailable = (b) => state.entered.has(norm(b.title)) || state.ratings.has(norm(b.title));
+
+// Best books to read next. Always fills up to `count` while unread books remain:
+// related books first, then fresh picks over repeats.
+function recommendBooks(count, skip = new Set()) {
+  const prefs = flagPreferences();
+  return state.books
+    .filter((b) => !isUnavailable(b) && !skip.has(norm(b.title)))
+    .map((b) => ({ book: b, ...scoreBook(b, prefs) }))
+    .sort((a, z) =>
+      (z.match > 0) - (a.match > 0) ||
+      state.recommended.has(norm(a.book.title)) - state.recommended.has(norm(z.book.title)) ||
+      z.score - a.score)
+    .slice(0, count);
+}
+
+// One genre or subgenre to try. Prefers ones not already in the user's taste,
+// ranked by how much their books overlap with it (flags don't block a genre pick).
+function recommendGenre() {
+  const prefs = flagPreferences();
+  const candidates = new Map();
+  for (const b of state.books) {
+    const { match, score } = scoreBook(b, prefs);
+    const keys = [];
+    if (b.genre) keys.push(['g:' + norm(b.genre), 'Genre', b.genre, null]);
+    for (const s of b.subgenres) keys.push(['s:' + norm(s), 'Subgenre', s, b.genre]);
+    for (const [key, kind, label, parent] of keys) {
+      if (state.typedGenres.has(norm(label))) continue;
+      const c = candidates.get(key) || { key, kind, label, parent, relevance: 0, example: null, exampleScore: -Infinity };
+      c.relevance += Math.max(match, 0);
+      if (!isUnavailable(b) && score > c.exampleScore) { c.example = b.title; c.exampleScore = score; }
+      candidates.set(key, c);
+    }
+  }
+  // A name counts as known if it's in the profile as either a genre or a subgenre.
+  const isNew = (c) => !(state.profile.get('g:' + norm(c.label)) > 0 || state.profile.get('s:' + norm(c.label)) > 0);
+  return [...candidates.values()]
+    .sort((a, z) => isNew(z) - isNew(a) || z.relevance - a.relevance || (a.kind === 'Subgenre' ? -1 : 1))[0] || null;
+}
+
+/* ---------- Rendering ---------- */
+function show(screen) {
+  for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== 'screen-' + screen;
+  window.scrollTo(0, 0);
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function bookCard({ book, reasons }) {
+  const c = el('div', 'card');
+  c.appendChild(el('div', 'title', book.title));
+  c.appendChild(el('div', 'meta', [book.author, book.genre, book.subgenres.join(', ')].filter(Boolean).join(' · ')));
+  const flags = book.flags.filter((f) => f.level > 0);
+  if (flags.length) {
+    c.appendChild(el('div', 'warning', 'WARNING'));
+    const chips = el('div', 'chips flags');
+    for (const f of flags) chips.appendChild(flagBadge(f));
+    c.appendChild(chips);
+  }
+  if (reasons.length) c.appendChild(el('div', 'why', 'Because of ' + reasons.join(', ')));
+
+  // "Read it already" -> rating buttons.
+  const actions = el('div', 'card-actions');
+  const readBtn = el('button', 'small', 'Read it already');
+  readBtn.type = 'button';
+  readBtn.addEventListener('click', () => {
+    actions.innerHTML = '';
+    actions.appendChild(el('div', 'rate-prompt', 'How did you like it?'));
+    const row = el('div', 'rate-row');
+    for (const r of RATINGS) {
+      const b = el('button', `small rate rate-${r.label.toLowerCase()}`, r.label);
+      b.type = 'button';
+      b.addEventListener('click', () => rateBook(book, r));
+      row.appendChild(b);
+    }
+    const cancel = el('button', 'small link', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => { actions.innerHTML = ''; actions.appendChild(readBtn); });
+    row.appendChild(cancel);
+    actions.appendChild(row);
+    row.firstChild.focus();
+  });
+  actions.appendChild(readBtn);
+  c.appendChild(actions);
+  return c;
+}
+
+function renderBooks() {
+  const box = $('book-recs');
+  box.innerHTML = '';
+  if (!state.current.length) box.appendChild(el('p', 'empty', "You've read everything in the database! Add more books to get new picks."));
+  for (const rec of state.current) box.appendChild(bookCard(rec));
+}
+
+function renderGenre() {
+  const box = $('genre-recs');
+  box.innerHTML = '';
+  const g = recommendGenre();
+  if (!g) { box.appendChild(el('p', 'empty', 'Nothing new to suggest yet.')); return; }
+  const c = el('div', 'card');
+  c.appendChild(el('div', 'kind', g.kind));
+  c.appendChild(el('div', 'title', g.label));
+  c.appendChild(el('div', 'meta', [g.parent, g.example && 'e.g. ' + g.example].filter(Boolean).join(' · ')));
+  box.appendChild(c);
+}
+
+function setNotice(text) {
+  const n = $('notice');
+  n.textContent = text || '';
+  n.hidden = !text;
+}
+
+function renderHistory() {
+  const box = $('history');
+  box.innerHTML = '';
+  for (const r of state.history) box.appendChild(el('span', 'chip', r.label));
+  for (const { book, label } of state.ratings.values()) box.appendChild(el('span', 'chip rated', `${book.title} · ${label}`));
+  $('history-wrap').hidden = !box.children.length;
+}
+
+/* ---------- Ratings ---------- */
+// Marks a book as read, folds the rating into the taste profile, and swaps in a new pick.
+function rateBook(book, rating) {
+  state.ratings.set(norm(book.title), { book, label: rating.label });
+  for (const [k, w] of bookFeatures(book)) state.profile.set(k, (state.profile.get(k) || 0) + w * rating.weight);
+  if (rating.weight >= LIKED_RATING) state.likedBooks.push(book);
+
+  const i = state.current.findIndex((r) => r.book === book);
+  const onScreen = new Set(state.current.map((r) => norm(r.book.title)));
+  const [next] = recommendBooks(1, onScreen);
+  if (i !== -1) {
+    if (next) { state.current[i] = next; state.recommended.add(norm(next.book.title)); }
+    else state.current.splice(i, 1);
+  }
+  setNotice(`Thanks! You rated ${book.title}: ${rating.label}.` + (next ? ` Here's ${next.book.title} instead.` : ''));
+  renderBooks();
+  renderGenre();
+}
+
+/* ---------- Flow ---------- */
+function goToInput() {
+  renderFields();
+  renderHistory();
+  show('input');
+  $('like-1').focus();
+}
+
+$('btn-start').addEventListener('click', goToInput);
+$('btn-again').addEventListener('click', goToInput);
+
+$('btn-reset').addEventListener('click', () => {
+  state.profile.clear();
+  state.history = [];
+  state.likedBooks = [];
+  state.entered.clear();
+  state.typedGenres.clear();
+  state.ratings.clear();
+  state.recommended.clear();
+  state.current = [];
+  show('start');
+});
+
+$('like-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inputs = filledInputs();
+  if (!inputs.length) {
+    const hint = $('hint-1');
+    hint.textContent = 'Enter at least one book or genre.';
+    hint.classList.add('warn');
+    $('like-1').focus();
+    return;
+  }
+  const resolved = inputs.map((i) => resolve(i.value));
+  const unknown = resolved.findIndex((r) => r.kind === 'unknown');
+  if (unknown !== -1) {
+    const hint = $('hint-' + inputs[unknown].id.slice('like-'.length));
+    hint.textContent = describe(resolved[unknown]);
+    hint.classList.add('warn');
+    inputs[unknown].focus();
+    return;
+  }
+
+  for (const r of resolved) {
+    if (r.kind === 'book') {
+      state.entered.add(norm(r.book.title));
+      state.likedBooks.push(r.book);
+    } else {
+      state.typedGenres.add(r.key);
+    }
+  }
+  state.history.push(...resolved);
+  addToProfile(resolved);
+
+  state.current = recommendBooks(MAX_BOOK_RECS);
+  for (const { book } of state.current) state.recommended.add(norm(book.title));
+  setNotice('');
+  renderBooks();
+  renderGenre();
+  show('results');
+});
+
+/* ---------- Boot ---------- */
+show('start');
+loadDb($('db').textContent);
+</script>
+</body>
+</html>

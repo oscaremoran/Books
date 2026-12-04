@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Have You Read It?</title>
+<style>
+  /* Yellow on black, matching Next Read. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --surface: #171717;
+    --ink: #f5f5f0;
+    --muted: #a3a39a;
+    --line: #333330;
+    --accent: #ffd400;
+    --accent-ink: #0b0b0b;
+    --yes: #2e9e3e;
+    --no: #d32f2f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 Georgia, "Iowan Old Style", serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 16px; }
+  h1 { font-size: 2.2rem; margin: 0 0 8px; letter-spacing: -0.02em; color: var(--accent); }
+  h2 { font-size: 1.3rem; margin: 0 0 12px; }
+  p.lede { color: var(--muted); margin: 0 0 28px; }
+  [hidden] { display: none !important; }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 10px 20px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.yes { background: var(--yes); border-color: var(--yes); color: #fff; font-weight: bold; flex: 1; font-size: 1.15rem; padding: 14px; }
+  button.no  { background: var(--no);  border-color: var(--no);  color: #fff; font-weight: bold; flex: 1; font-size: 1.15rem; padding: 14px; }
+  button.yes:hover, button.no:hover { filter: brightness(1.15); border-color: transparent; }
+  button.link { border-color: transparent; background: none; color: var(--muted); text-decoration: underline; padding: 6px 8px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  .progress { font-size: 0.9rem; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 20px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width 0.2s; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+  .card .ask { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 8px; }
+  .card .title { font-size: 1.7rem; font-weight: bold; line-height: 1.2; }
+  .card .author { color: var(--muted); margin-top: 4px; }
+  .card .meta { font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+  .card .series { font-size: 0.85rem; margin-top: 8px; }
+  .keys { font-size: 0.8rem; color: var(--muted); margin-top: 14px; }
+  kbd { font: 0.75rem ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px; }
+
+  textarea {
+    width: 100%;
+    min-height: 260px;
+    font: 0.8rem/1.5 ui-monospace, Menlo, monospace;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px;
+    margin: 8px 0 12px;
+  }
+  .note { font-size: 0.85rem; color: var(--muted); }
+  .copied { color: var(--accent); font-size: 0.9rem; }
+  .results { margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+
+<!--
+  Books to ask about. Same format as the list in index.html:
+    Title | Author | Genre | Subgenres | Flags
+  A blank line separates series. Within a series, books are asked in order;
+  answering "No" skips the rest of that series.
+  None of these are in index.html yet.
+-->
+<script type="text/plain" id="candidates">
+Fablehaven | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3
+Rise of the Evening Star | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3
+Grip of the Shadow Plague | Brandon Mull | Fantasy | Adventure, Magic | Dark 2/3
+Secrets of the Dragon Sanctuary | Brandon Mull | Fantasy | Adventure, Magic | Dark 2/3
+Keys to the Demon Prison | Brandon Mull | Fantasy | Adventure, Magic | Dark 2/3
+
+The Lost Hero | Rick Riordan | Fantasy | Adventure, Mythology
+The Son of Neptune | Rick Riordan | Fantasy | Adventure, Mythology
+The Mark of Athena | Rick Riordan | Fantasy | Adventure, Mythology
+The House of Hades | Rick Riordan | Fantasy | Adventure, Mythology | Dark 1/3
+The Blood of Olympus | Rick Riordan | Fantasy | Adventure, Mythology
+
+The Red Pyramid | Rick Riordan | Fantasy | Adventure, Mythology
+The Throne of Fire | Rick Riordan | Fantasy | Adventure, Mythology
+The Serpent's Shadow | Rick Riordan | Fantasy | Adventure, Mythology
+
+Keeper of the Lost Cities | Shannon Messenger | Fantasy | Adventure, Magic School
+Exile | Shannon Messenger | Fantasy | Adventure, Magic School
+Everblaze | Shannon Messenger | Fantasy | Adventure, Magic School
+Neverseen | Shannon Messenger | Fantasy | Adventure, Magic School
+Lodestar | Shannon Messenger | Fantasy | Adventure, Magic School
+Nightfall | Shannon Messenger | Fantasy | Adventure, Magic School
+Flashback | Shannon Messenger | Fantasy | Adventure, Magic School
+Legacy | Shannon Messenger | Fantasy | Adventure, Magic School
+Unlocked | Shannon Messenger | Fantasy | Adventure, Magic School
+Stellarlune | Shannon Messenger | Fantasy | Adventure, Magic School
+
+Artemis Fowl | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Arctic Incident | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Eternity Code | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Opal Deception | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Lost Colony (Artemis Fowl #5) | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Time Paradox | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Atlantis Complex | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+The Last Guardian | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
+
+The Magician's Nephew | C.S. Lewis | Fantasy | Adventure, Classic
+The Lion, the Witch and the Wardrobe | C.S. Lewis | Fantasy | Adventure, Classic
+The Horse and His Boy | C.S. Lewis | Fantasy | Adventure, Classic
+Prince Caspian | C.S. Lewis | Fantasy | Adventure, Classic
+The Voyage of the Dawn Treader | C.S. Lewis | Fantasy | Adventure, Classic
+The Silver Chair | C.S. Lewis | Fantasy | Adventure, Classic
+The Last Battle | C.S. Lewis | Fantasy | Adventure, Classic
+
+On the Edge of the Dark Sea of Darkness | Andrew Peterson | Fantasy | Adventure
+North! Or Be Eaten | Andrew Peterson | Fantasy | Adventure | Dark 1/3
+The Monster in the Hollows | Andrew Peterson | Fantasy | Adventure | Dark 1/3
+The Warden and the Wolf King | Andrew Peterson | Fantasy | Adventure | Dark 2/3, Violence 1/3
+
+Alcatraz Versus the Evil Librarians | Brandon Sanderson | Fantasy | Adventure, Comedy
+The Scrivener's Bones | Brandon Sanderson | Fantasy | Adventure, Comedy
+The Knights of Crystallia | Brandon Sanderson | Fantasy | Adventure, Comedy
+The Shattered Lens | Brandon Sanderson | Fantasy | Adventure, Comedy
+The Dark Talent | Brandon Sanderson | Fantasy | Adventure, Comedy
+Bastille vs. the Evil Librarians | Brandon Sanderson, Janci Patterson | Fantasy | Adventure, Comedy
+
+Steelheart | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
+Firefight | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
+Calamity | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
+
+Skyward | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+Starsight | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+Cytonic | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+Defiant | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
+
+Elantris | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3
+
+Warbreaker | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 1/3
+
+Tress of the Emerald Sea | Brandon Sanderson | Fantasy | Adventure, Comedy | Complexity 1/3
+
+The Eye of the World | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+The Great Hunt | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+The Dragon Reborn | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+The Shadow Rising | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+The Fires of Heaven | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+Lord of Chaos | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+A Crown of Swords | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+The Path of Daggers | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+Winter's Heart | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+Crossroads of Twilight | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+Knife of Dreams | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+The Gathering Storm | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+Towers of Midnight | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+A Memory of Light | Robert Jordan | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 2/3
+
+The Name of the Wind | Patrick Rothfuss | Fantasy | Epic Fantasy, Magic School | Complexity 2/3, Violence 1/3
+The Wise Man's Fear | Patrick Rothfuss | Fantasy | Epic Fantasy, Magic School | Complexity 2/3, Violence 1/3
+
+The Lies of Locke Lamora | Scott Lynch | Fantasy | Heist | Violence 3/3, Language 3/3
+Red Seas Under Red Skies | Scott Lynch | Fantasy | Heist | Violence 3/3, Language 3/3
+The Republic of Thieves | Scott Lynch | Fantasy | Heist | Violence 3/3, Language 3/3
+
+Six of Crows | Leigh Bardugo | Fantasy | Heist | Violence 2/3, Dark 2/3
+Crooked Kingdom | Leigh Bardugo | Fantasy | Heist | Violence 2/3, Dark 2/3
+
+The Last Wish | Andrzej Sapkowski | Fantasy | Monsters | Violence 3/3, Language 2/3
+Sword of Destiny | Andrzej Sapkowski | Fantasy | Monsters | Violence 3/3, Language 2/3
+Blood of Elves | Andrzej Sapkowski | Fantasy | Monsters, Epic Fantasy | Violence 3/3, Language 2/3
+The Time of Contempt | Andrzej Sapkowski | Fantasy | Monsters, Epic Fantasy | Violence 3/3, Language 2/3
+Baptism of Fire | Andrzej Sapkowski | Fantasy | Monsters, Epic Fantasy | Violence 3/3, Language 2/3
+The Tower of the Swallow | Andrzej Sapkowski | Fantasy | Monsters, Epic Fantasy | Violence 3/3, Language 2/3
+The Lady of the Lake | Andrzej Sapkowski | Fantasy | Monsters, Epic Fantasy | Violence 3/3, Language 2/3
+
+A Wizard of Earthsea | Ursula K. Le Guin | Fantasy | Magic School, Classic | Complexity 2/3
+The Tombs of Atuan | Ursula K. Le Guin | Fantasy | Magic School, Classic | Complexity 2/3
+The Farthest Shore | Ursula K. Le Guin | Fantasy | Magic School, Classic | Complexity 2/3
+Tehanu | Ursula K. Le Guin | Fantasy | Magic School, Classic | Complexity 2/3
+Tales from Earthsea | Ursula K. Le Guin | Fantasy | Magic School, Classic | Complexity 2/3
+The Other Wind | Ursula K. Le Guin | Fantasy | Magic School, Classic | Complexity 2/3
+
+The Princess Bride | William Goldman | Fantasy | Adventure, Comedy, Classic
+
+Stardust | Neil Gaiman | Fantasy | Adventure | Violence 1/3
+
+The Graveyard Book | Neil Gaiman | Fantasy | Adventure | Dark 2/3
+
+Coraline | Neil Gaiman | Horror | Creature | Dark 2/3
+
+Good Omens | Terry Pratchett, Neil Gaiman | Fantasy | Comedy | Language 1/3
+
+Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Mossflower | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Mattimeo | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Mariel of Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Salamandastron | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Martin the Warrior | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+The Bellmaker | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Outcast of Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Pearls of Lutra | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+The Long Patrol | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Marlfox | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+The Legend of Luke | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Lord Brocktree | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Taggerung | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Triss | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Loamhedge | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Rakkety Tam | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+High Rhulain | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Eulalia! | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+Doomwyte | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+The Sable Quean | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+The Rogue Crew | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
+
+The Mysterious Benedict Society | Trenton Lee Stewart | Mystery | Adventure
+The Perilous Journey | Trenton Lee Stewart | Mystery | Adventure
+The Prisoner's Dilemma | Trenton Lee Stewart | Mystery | Adventure
+The Riddle of Ages | Trenton Lee Stewart | Mystery | Adventure
+
+The Bad Beginning | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Reptile Room | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Wide Window | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Miserable Mill | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Austere Academy | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Ersatz Elevator | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Vile Village | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Hostile Hospital | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Carnivorous Carnival | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Slippery Slope | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Grim Grotto | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The Penultimate Peril | Lemony Snicket | Mystery | Comedy | Dark 1/3
+The End | Lemony Snicket | Mystery | Comedy | Dark 1/3
+
+The City of Ember | Jeanne DuPrau | Scifi | Dystopian, Adventure
+The People of Sparks | Jeanne DuPrau | Scifi | Dystopian, Adventure
+The Prophet of Yonwood | Jeanne DuPrau | Scifi | Dystopian, Adventure
+The Diamond of Darkhold | Jeanne DuPrau | Scifi | Dystopian, Adventure
+
+Among the Hidden | Margaret Peterson Haddix | Scifi | Dystopian
+Among the Impostors | Margaret Peterson Haddix | Scifi | Dystopian
+Among the Betrayed | Margaret Peterson Haddix | Scifi | Dystopian
+Among the Barons | Margaret Peterson Haddix | Scifi | Dystopian
+Among the Brave | Margaret Peterson Haddix | Scifi | Dystopian
+Among the Enemy | Margaret Peterson Haddix | Scifi | Dystopian
+Among the Free | Margaret Peterson Haddix | Scifi | Dystopian
+
+Gregor the Overlander | Suzanne Collins | Fantasy | Adventure | Violence 1/3
+Gregor and the Prophecy of Bane | Suzanne Collins | Fantasy | Adventure | Violence 1/3
+Gregor and the Curse of the Warmbloods | Suzanne Collins | Fantasy | Adventure | Violence 1/3
+Gregor and the Marks of Secret | Suzanne Collins | Fantasy | Adventure | Violence 2/3
+Gregor and the Code of Claw | Suzanne Collins | Fantasy | Adventure | Violence 2/3
+
+Michael Vey: The Prisoner of Cell 25 | Richard Paul Evans | Scifi | Superheroes, Adventure | Violence 1/3
+Michael Vey: Rise of the Elgen | Richard Paul Evans | Scifi | Superheroes, Adventure | Violence 1/3
+Michael Vey: Battle of the Ampere | Richard Paul Evans | Scifi | Superheroes, Adventure | Violence 2/3
+Michael Vey: Hunt for Jade Dragon | Richard Paul Evans | Scifi | Superheroes, Adventure | Violence 2/3
+Michael Vey: Storm of Lightning | Richard Paul Evans | Scifi | Superheroes, Adventure | Violence 2/3
+Michael Vey: Fall of Hades | Richard Paul Evans | Scifi | Superheroes, Adventure | Violence 2/3
+Michael Vey: The Final Spark | Richard Paul Evans | Scifi | Superheroes, Adventure | Violence 2/3
+
+The Giver | Lois Lowry | Scifi | Dystopian, Classic | Dark 1/3
+
+A Wrinkle in Time | Madeleine L'Engle | Scifi | Adventure, Classic | Complexity 1/3
+
+Unwind | Neal Shusterman | Scifi | Dystopian | Dark 3/3, Violence 2/3
+UnWholly | Neal Shusterman | Scifi | Dystopian | Dark 3/3, Violence 2/3
+UnSouled | Neal Shusterman | Scifi | Dystopian | Dark 3/3, Violence 2/3
+UnDivided | Neal Shusterman | Scifi | Dystopian | Dark 3/3, Violence 2/3
+
+Dry | Neal Shusterman, Jarrod Shusterman | Scifi | Survival, Disaster | Violence 2/3
+
+Divergent | Veronica Roth | Scifi | Dystopian, Adventure | Violence 2/3
+Insurgent | Veronica Roth | Scifi | Dystopian, Adventure | Violence 2/3
+Allegiant | Veronica Roth | Scifi | Dystopian, Adventure | Violence 2/3, Dark 2/3
+
+Legend | Marie Lu | Scifi | Dystopian, Military | Violence 2/3
+Prodigy | Marie Lu | Scifi | Dystopian, Military | Violence 2/3
+Champion | Marie Lu | Scifi | Dystopian, Military | Violence 2/3
+Rebel | Marie Lu | Scifi | Dystopian, Military | Violence 2/3
+
+The 5th Wave | Rick Yancey | Scifi | Aliens, Survival | Violence 2/3, Dark 2/3
+The Infinite Sea | Rick Yancey | Scifi | Aliens, Survival | Violence 2/3, Dark 2/3
+The Last Star | Rick Yancey | Scifi | Aliens, Survival | Violence 2/3, Dark 2/3
+
+Cinder | Marissa Meyer | Scifi | Fairy Tale, Space Opera
+Scarlet | Marissa Meyer | Scifi | Fairy Tale, Space Opera
+Cress | Marissa Meyer | Scifi | Fairy Tale, Space Opera
+Winter | Marissa Meyer | Scifi | Fairy Tale, Space Opera | Violence 1/3
+
+Leviathan Wakes | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Caliban's War | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Abaddon's Gate | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Cibola Burn | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Nemesis Games | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Babylon's Ashes | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Persepolis Rising | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Tiamat's Wrath | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+Leviathan Falls | James S.A. Corey | Scifi | Space Opera, Thriller | Violence 2/3, Language 3/3
+
+Foundation | Isaac Asimov | Scifi | Space Opera, Classic | Complexity 2/3
+Foundation and Empire | Isaac Asimov | Scifi | Space Opera, Classic | Complexity 2/3
+Second Foundation | Isaac Asimov | Scifi | Space Opera, Classic | Complexity 2/3
+Foundation's Edge | Isaac Asimov | Scifi | Space Opera, Classic | Complexity 2/3
+Foundation and Earth | Isaac Asimov | Scifi | Space Opera, Classic | Complexity 2/3
+
+Hyperion | Dan Simmons | Scifi | Space Opera | Complexity 3/3, Dark 2/3
+The Fall of Hyperion | Dan Simmons | Scifi | Space Opera | Complexity 3/3, Dark 2/3
+Endymion | Dan Simmons | Scifi | Space Opera | Complexity 3/3, Dark 2/3
+The Rise of Endymion | Dan Simmons | Scifi | Space Opera | Complexity 3/3, Dark 2/3
+
+The Three-Body Problem | Cixin Liu | Scifi | Aliens | Complexity 3/3
+The Dark Forest | Cixin Liu | Scifi | Aliens | Complexity 3/3
+Death's End | Cixin Liu | Scifi | Aliens | Complexity 3/3
+
+Children of Time | Adrian Tchaikovsky | Scifi | Space Exploration | Complexity 2/3
+Children of Ruin | Adrian Tchaikovsky | Scifi | Space Exploration | Complexity 2/3
+Children of Memory | Adrian Tchaikovsky | Scifi | Space Exploration | Complexity 3/3
+
+Old Man's War | John Scalzi | Scifi | Military, Space Opera | Violence 2/3, Language 2/3
+The Ghost Brigades | John Scalzi | Scifi | Military, Space Opera | Violence 2/3, Language 2/3
+The Last Colony | John Scalzi | Scifi | Military, Space Opera | Violence 1/3, Language 2/3
+Zoe's Tale | John Scalzi | Scifi | Military, Space Opera | Violence 1/3, Language 1/3
+The Human Division | John Scalzi | Scifi | Military, Space Opera | Violence 1/3, Language 2/3
+The End of All Things | John Scalzi | Scifi | Military, Space Opera | Violence 2/3, Language 2/3
+
+Redshirts | John Scalzi | Scifi | Comedy | Language 2/3
+
+The Kaiju Preservation Society | John Scalzi | Scifi | Creature, Comedy | Language 2/3
+
+Starship Troopers | Robert A. Heinlein | Scifi | Military, Classic | Violence 2/3
+
+Dark Matter | Blake Crouch | Scifi | Thriller | Dark 2/3
+
+Pines | Blake Crouch | Scifi | Thriller, Mystery | Dark 2/3, Violence 2/3
+Wayward | Blake Crouch | Scifi | Thriller, Mystery | Dark 2/3, Violence 2/3
+The Last Town | Blake Crouch | Scifi | Thriller, Mystery | Dark 2/3, Violence 3/3
+
+Artemis | Andy Weir | Scifi | Heist, Space Exploration | Language 2/3
+
+Daemon | Daniel Suarez | Scifi | Thriller, Technology | Violence 2/3, Language 2/3
+Freedom (TM) | Daniel Suarez | Scifi | Thriller, Technology | Violence 2/3, Language 2/3
+
+Influx | Daniel Suarez | Scifi | Thriller, Technology | Violence 2/3
+
+Kill Decision | Daniel Suarez | Scifi | Thriller, Military | Violence 2/3
+
+The Atlantis Gene | A.G. Riddle | Scifi | Thriller, Adventure | Violence 2/3
+The Atlantis Plague | A.G. Riddle | Scifi | Thriller, Adventure | Violence 2/3
+The Atlantis World | A.G. Riddle | Scifi | Thriller, Adventure | Violence 2/3
+
+Sphere | Michael Crichton | Scifi | Thriller | Dark 2/3
+
+Congo | Michael Crichton | Scifi | Adventure, Creature | Violence 2/3
+
+Timeline | Michael Crichton | Scifi | Adventure, Time Travel | Violence 2/3
+
+State of Fear | Michael Crichton | Thriller | Technology | Violence 1/3
+
+Dragon Teeth | Michael Crichton | Historical | Adventure, Western | Violence 1/3
+
+Ghost Fleet | P.W. Singer, August Cole | Thriller | Military, Technology | Violence 2/3
+
+Fahrenheit 451 | Ray Bradbury | Scifi | Dystopian, Classic | Complexity 1/3
+
+1984 | George Orwell | Scifi | Dystopian, Classic | Dark 3/3, Complexity 2/3
+
+Brave New World | Aldous Huxley | Scifi | Dystopian, Classic | Complexity 2/3
+
+The War of the Worlds | H.G. Wells | Scifi | Aliens, Classic | Violence 1/3
+
+Twenty Thousand Leagues Under the Seas | Jules Verne | Scifi | Adventure, Classic | Complexity 1/3
+
+Journey to the Center of the Earth | Jules Verne | Scifi | Adventure, Classic | Complexity 1/3
+
+Stormbreaker | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Point Blanc | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Skeleton Key | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Eagle Strike | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
+Scorpia | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Ark Angel | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Snakehead | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Crocodile Tears | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Scorpia Rising | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Russian Roulette | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Never Say Die | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Nightshade | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+Nightshade Revenge | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
+
+The Maze of Bones | Rick Riordan | Mystery | Adventure
+
+The Hunt for Red October | Tom Clancy | Thriller | Military | Complexity 2/3, Violence 1/3
+Patriot Games | Tom Clancy | Thriller | Military, Spy | Violence 2/3
+The Cardinal of the Kremlin | Tom Clancy | Thriller | Spy | Complexity 2/3
+Clear and Present Danger | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+The Sum of All Fears | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 3/3
+Without Remorse | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Debt of Honor | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Executive Orders | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Rainbow Six | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+The Bear and the Dragon | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Red Rabbit | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+The Teeth of the Tiger | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Dead or Alive | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Locked On | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Threat Vector | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+Command Authority | Tom Clancy | Thriller | Military, Spy | Violence 2/3, Complexity 2/3
+
+The Bourne Identity | Robert Ludlum | Thriller | Spy | Violence 2/3
+The Bourne Supremacy | Robert Ludlum | Thriller | Spy | Violence 2/3
+The Bourne Ultimatum | Robert Ludlum | Thriller | Spy | Violence 2/3
+
+Killing Floor | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Die Trying | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Tripwire | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Running Blind | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Echo Burning | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Without Fail | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Persuader | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+The Enemy | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+One Shot | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+The Hard Way | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Bad Luck and Trouble | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Nothing to Lose | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Gone Tomorrow | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+61 Hours | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Worth Dying For | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+The Affair | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+A Wanted Man | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Never Go Back | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Personal | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Make Me | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Night School | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+The Midnight Line | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Past Tense | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Blue Moon | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+The Sentinel | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Better Off Dead | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+No Plan B | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+The Secret | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+In Too Deep | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+Exit Strategy | Lee Child | Thriller | Mystery | Violence 3/3, Language 2/3
+
+The Gray Man | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+On Target | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Ballistic | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Dead Eye | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Back Blast | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Gunmetal Gray | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Agent in Place | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Mission Critical | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+One Minute Out | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Relentless | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Sierra Six | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+Burner | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+The Chaos Agent | Mark Greaney | Thriller | Military, Spy | Violence 3/3, Language 2/3
+
+Orphan X | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+The Nowhere Man | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+Hellbent | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+Out of the Dark | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+Into the Fire | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+Prodigal Son | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+Dark Horse | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+The Last Orphan | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+Lone Wolf | Gregg Hurwitz | Thriller | Spy | Violence 3/3, Language 2/3
+
+Sandstorm | James Rollins | Thriller | Adventure | Violence 2/3
+Map of Bones | James Rollins | Thriller | Adventure | Violence 2/3
+Black Order | James Rollins | Thriller | Adventure | Violence 2/3
+The Judas Strain | James Rollins | Thriller | Adventure | Violence 2/3
+The Last Oracle | James Rollins | Thriller | Adventure | Violence 2/3
+The Doomsday Key | James Rollins | Thriller | Adventure | Violence 2/3
+The Devil Colony | James Rollins | Thriller | Adventure | Violence 2/3
+Bloodline | James Rollins | Thriller | Adventure | Violence 2/3
+The Eye of God | James Rollins | Thriller | Adventure | Violence 2/3
+The 6th Extinction | James Rollins | Thriller | Adventure | Violence 2/3
+The Bone Labyrinth | James Rollins | Thriller | Adventure | Violence 2/3
+The Seventh Plague | James Rollins | Thriller | Adventure | Violence 2/3
+The Demon Crown | James Rollins | Thriller | Adventure | Violence 2/3
+The Last Odyssey | James Rollins | Thriller | Adventure | Violence 2/3
+Tides of Fire | James Rollins | Thriller | Adventure | Violence 2/3
+
+Angels & Demons | Dan Brown | Thriller | Mystery | Violence 2/3
+The Da Vinci Code | Dan Brown | Thriller | Mystery | Violence 1/3
+The Lost Symbol | Dan Brown | Thriller | Mystery | Violence 2/3
+Inferno | Dan Brown | Thriller | Mystery | Violence 1/3
+Origin | Dan Brown | Thriller | Mystery, Technology | Violence 1/3
+The Secret of Secrets | Dan Brown | Thriller | Mystery | Violence 1/3
+
+Ice Station | Matthew Reilly | Thriller | Military, Adventure | Violence 3/3
+Area 7 | Matthew Reilly | Thriller | Military, Adventure | Violence 3/3
+Scarecrow | Matthew Reilly | Thriller | Military, Adventure | Violence 3/3
+Scarecrow and the Army of Thieves | Matthew Reilly | Thriller | Military, Adventure | Violence 3/3
+
+Relic | Douglas Preston, Lincoln Child | Thriller | Creature, Mystery | Violence 3/3, Dark 2/3
+Reliquary | Douglas Preston, Lincoln Child | Thriller | Creature, Mystery | Violence 3/3, Dark 2/3
+The Cabinet of Curiosities | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Still Life with Crows | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Brimstone | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Dance of Death | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+The Book of the Dead | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+The Wheel of Darkness | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Cemetery Dance | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Fever Dream | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Cold Vengeance | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Two Graves | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+White Fire | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Blue Labyrinth | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Crimson Shore | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+The Obsidian Chamber | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+City of Endless Night | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Verses for the Dead | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Crooked River | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Bloodless | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+The Cabinet of Dr. Leng | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+Angel of Vengeance | Douglas Preston, Lincoln Child | Thriller | Mystery | Violence 3/3, Dark 2/3
+
+And Then There Were None | Agatha Christie | Mystery | Classic | Dark 2/3
+
+Murder on the Orient Express | Agatha Christie | Mystery | Classic
+
+A Study in Scarlet | Arthur Conan Doyle | Mystery | Detective, Classic
+The Sign of the Four | Arthur Conan Doyle | Mystery | Detective, Classic
+The Adventures of Sherlock Holmes | Arthur Conan Doyle | Mystery | Detective, Classic
+The Memoirs of Sherlock Holmes | Arthur Conan Doyle | Mystery | Detective, Classic
+The Hound of the Baskervilles | Arthur Conan Doyle | Mystery | Detective, Classic | Dark 1/3
+The Return of Sherlock Holmes | Arthur Conan Doyle | Mystery | Detective, Classic
+The Valley of Fear | Arthur Conan Doyle | Mystery | Detective, Classic
+His Last Bow | Arthur Conan Doyle | Mystery | Detective, Classic
+The Case-Book of Sherlock Holmes | Arthur Conan Doyle | Mystery | Detective, Classic
+
+The Westing Game | Ellen Raskin | Mystery | Puzzle
+
+The Inheritance Games | Jennifer Lynn Barnes | Mystery | Puzzle
+The Hawthorne Legacy | Jennifer Lynn Barnes | Mystery | Puzzle
+The Final Gambit | Jennifer Lynn Barnes | Mystery | Puzzle
+The Brothers Hawthorne | Jennifer Lynn Barnes | Mystery | Puzzle
+
+A Good Girl's Guide to Murder | Holly Jackson | Mystery | Detective | Dark 2/3
+Good Girl, Bad Blood | Holly Jackson | Mystery | Detective | Dark 2/3
+As Good as Dead | Holly Jackson | Mystery | Detective | Dark 3/3, Violence 2/3
+
+One of Us Is Lying | Karen M. McManus | Mystery | Thriller | Language 1/3
+
+The Silent Patient | Alex Michaelides | Mystery | Thriller | Dark 3/3
+
+Gone Girl | Gillian Flynn | Mystery | Thriller | Dark 3/3, Language 3/3
+
+The Girl with the Dragon Tattoo | Stieg Larsson | Mystery | Thriller | Dark 3/3, Violence 3/3
+
+The Shining | Stephen King | Horror | Classic | Dark 3/3, Violence 2/3, Language 2/3
+
+It | Stephen King | Horror | Creature | Dark 3/3, Violence 3/3, Language 3/3
+
+The Stand | Stephen King | Horror | Disaster, Epic Fantasy | Dark 3/3, Violence 3/3, Complexity 2/3
+
+Dracula | Bram Stoker | Horror | Creature, Classic | Dark 2/3
+
+Frankenstein | Mary Shelley | Horror | Creature, Classic | Dark 2/3, Complexity 2/3
+
+The Book Thief | Markus Zusak | Historical | World War II | Dark 2/3
+
+All the Light We Cannot See | Anthony Doerr | Historical | World War II | Dark 2/3, Complexity 2/3
+
+The Boy in the Striped Pajamas | John Boyne | Historical | World War II | Dark 3/3
+
+Number the Stars | Lois Lowry | Historical | World War II | Dark 1/3
+
+Code Name Verity | Elizabeth Wein | Historical | World War II, Spy | Dark 2/3
+
+All Quiet on the Western Front | Erich Maria Remarque | Historical | World War I, Classic | Violence 3/3, Dark 3/3
+
+The Pillars of the Earth | Ken Follett | Historical | Medieval | Violence 2/3, Complexity 2/3
+
+The Count of Monte Cristo | Alexandre Dumas | Historical | Adventure, Classic | Complexity 2/3
+
+Treasure Island | Robert Louis Stevenson | Historical | Adventure, Classic | Violence 1/3
+
+The Call of the Wild | Jack London | Historical | Adventure, Survival, Classic | Violence 1/3
+
+Hatchet | Gary Paulsen | Literary | Survival, Adventure
+The River | Gary Paulsen | Literary | Survival, Adventure
+Brian's Winter | Gary Paulsen | Literary | Survival, Adventure
+Brian's Return | Gary Paulsen | Literary | Survival, Adventure
+Brian's Hunt | Gary Paulsen | Literary | Survival, Adventure | Violence 1/3
+
+Holes | Louis Sachar | Literary | Adventure, Mystery
+
+Wonder | R.J. Palacio | Literary | Coming of Age
+
+The Outsiders | S.E. Hinton | Literary | Coming of Age, Classic | Violence 2/3
+
+Lord of the Flies | William Golding | Literary | Survival, Classic | Violence 2/3, Dark 3/3
+
+To Kill a Mockingbird | Harper Lee | Literary | Coming of Age, Classic | Dark 1/3
+
+Of Mice and Men | John Steinbeck | Literary | Classic | Dark 2/3, Language 1/3
+
+The Phantom Tollbooth | Norton Juster | Fantasy | Adventure, Comedy, Classic
+
+Charlie and the Chocolate Factory | Roald Dahl | Fantasy | Comedy, Classic
+
+Matilda | Roald Dahl | Fantasy | Comedy, Classic
+
+Diary of a Wimpy Kid | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Rodrick Rules | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: The Last Straw | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Dog Days | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: The Ugly Truth | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Cabin Fever | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: The Third Wheel | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Hard Luck | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: The Long Haul | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Old School | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Double Down | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: The Getaway | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: The Meltdown | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Wrecking Ball | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: The Deep End | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Big Shot | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Diper Överlöde | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: No Brainer | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Hot Mess | Jeff Kinney | Literary | Comedy
+Diary of a Wimpy Kid: Partypooper | Jeff Kinney | Literary | Comedy
+
+Into Thin Air | Jon Krakauer | Nonfiction | Survival, Adventure | Dark 2/3
+
+Into the Wild | Jon Krakauer | Nonfiction | Survival, Adventure | Dark 1/3
+
+The Boys in the Boat | Daniel James Brown | Nonfiction | Sports, History
+
+Endurance | Alfred Lansing | Nonfiction | Survival, Adventure, History
+
+Unbroken | Laura Hillenbrand | Nonfiction | Survival, World War II | Violence 2/3, Dark 2/3
+
+Lone Survivor | Marcus Luttrell | Nonfiction | Military | Violence 3/3, Language 3/3
+
+American Sniper | Chris Kyle | Nonfiction | Military | Violence 3/3, Language 3/3
+
+Band of Brothers | Stephen E. Ambrose | Nonfiction | Military, World War II | Violence 2/3
+
+The Hot Zone | Richard Preston | Nonfiction | Disaster, Science | Dark 2/3
+
+Born a Crime | Trevor Noah | Nonfiction | Memoir, Comedy | Language 2/3
+</script>
+
+<main>
+  <h1>Have You Read It?</h1>
+  <p class="lede">One book at a time. Say no to a book and the rest of its series is skipped. Your answers are saved in this browser, so you can stop and come back.</p>
+
+  <section id="quiz">
+    <div class="progress"><span id="progress-text"></span><span id="read-count"></span></div>
+    <div class="bar"><div id="bar"></div></div>
+
+    <div class="card">
+      <div class="ask">Have you read…</div>
+      <div class="title" id="q-title"></div>
+      <div class="author" id="q-author"></div>
+      <div class="series" id="q-series" hidden></div>
+      <div class="meta" id="q-meta"></div>
+    </div>
+
+    <div class="row">
+      <button class="yes" id="btn-yes">Yes</button>
+      <button class="no" id="btn-no">No</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="link" id="btn-back">← Back</button>
+    </div>
+    <div class="keys"><kbd>Y</kbd> yes · <kbd>N</kbd> no · <kbd>Backspace</kbd> back</div>
+  </section>
+
+  <section id="done" hidden>
+    <h2>That's every book on the list.</h2>
+  </section>
+
+  <section class="results">
+    <h2>Books you've read: <span id="result-count">0</span></h2>
+    <p class="note">Copy these lines and paste them into the book list in <code>index.html</code>, or just paste them to Claude.</p>
+    <textarea id="output" readonly></textarea>
+    <div class="row">
+      <button class="primary" id="btn-copy">Copy</button>
+      <span class="copied" id="copied" hidden>Copied!</span>
+      <button class="link" id="btn-reset" style="margin-left:auto">Start over</button>
+    </div>
+  </section>
+</main>
+
+<script>
+const STORE_KEY = 'have-read-v1';
+const $ = (id) => document.getElementById(id);
+
+// Each series is an array of books; a standalone book is a series of one.
+const series = $('candidates').textContent
+  .split(/\n\s*\n/)
+  .map((block) => block.split('\n').map((l) => l.trim()).filter(Boolean).map((line) => {
+    const [title = '', author = '', genre = '', subs = '', flags = ''] = line.split('|').map((f) => f.trim());
+    return { line, title, author, genre, subs, flags };
+  }))
+  .filter((s) => s.length);
+
+const totalBooks = series.reduce((n, s) => n + s.length, 0);
+
+// answers: title -> 'y' | 'n'; log: titles in the order answered (for Back);
+// order: shuffled series indexes, so the questions aren't grouped by genre.
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Answers are saved by title, so they survive edits to the list above:
+// new series are shuffled in after the existing ones, removed ones are dropped.
+function load() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY)); } catch {}
+  const answers = (saved && saved.answers) || {};
+  const known = new Set(series.flat().map((b) => b.title));
+  const log = ((saved && saved.log) || []).filter((t) => known.has(t) && answers[t]);
+  const keyOf = (s) => s[0].title;
+  const byKey = new Map(series.map((s, i) => [keyOf(s), i]));
+  // Older saves stored positions; those no longer line up, so only keep saved keys.
+  const kept = ((saved && saved.orderKeys) || []).filter((k) => byKey.has(k));
+  const keptSet = new Set(kept);
+  const fresh = shuffle(series.map(keyOf).filter((k) => !keptSet.has(k)));
+  const orderKeys = [...kept, ...fresh];
+  return { orderKeys, order: orderKeys.map((k) => byKey.get(k)), answers, log };
+}
+let state = load();
+const save = () => localStorage.setItem(STORE_KEY, JSON.stringify({ orderKeys: state.orderKeys, answers: state.answers, log: state.log }));
+save();
+
+// The next unanswered book: walk each series in order, stopping at a "no".
+function nextQuestion() {
+  for (const si of state.order) {
+    const s = series[si];
+    for (let bi = 0; bi < s.length; bi++) {
+      const a = state.answers[s[bi].title];
+      if (!a) return { book: s[bi], s, bi };
+      if (a === 'n') break;
+    }
+  }
+  return null;
+}
+
+// Books still possibly to be asked, given the "no"s so far (for the progress bar).
+function skippedCount() {
+  let skipped = 0;
+  for (const s of series) {
+    const noAt = s.findIndex((b) => state.answers[b.title] === 'n');
+    if (noAt !== -1) skipped += s.length - noAt - 1;
+  }
+  return skipped;
+}
+
+function render() {
+  const q = nextQuestion();
+  const answered = state.log.length;
+  const reachable = totalBooks - skippedCount();
+  $('progress-text').textContent = `${answered} of ${reachable} answered`;
+  $('bar').style.width = `${reachable ? (answered / reachable) * 100 : 100}%`;
+
+  const read = [];
+  for (const si of state.order) for (const b of series[si]) if (state.answers[b.title] === 'y') read.push(b);
+  // Keep the output in list order (series together) rather than shuffled order.
+  read.sort((a, b) => lineIndex.get(a.title) - lineIndex.get(b.title));
+  $('read-count').textContent = `${read.length} read`;
+  $('result-count').textContent = read.length;
+  $('output').value = read.map((b) => b.line).join('\n');
+
+  $('quiz').hidden = !q;
+  $('done').hidden = !!q;
+  $('btn-back').disabled = !answered;
+  if (!q) return;
+
+  $('q-title').textContent = q.book.title;
+  $('q-author').textContent = 'by ' + q.book.author;
+  $('q-meta').textContent = [q.book.genre, q.book.subs].filter(Boolean).join(' · ');
+  const seriesEl = $('q-series');
+  if (q.s.length > 1) {
+    seriesEl.hidden = false;
+    seriesEl.textContent = q.bi === 0
+      ? `Book 1 of ${q.s.length} in a series`
+      : `Book ${q.bi + 1} of ${q.s.length} · next after ${q.s[q.bi - 1].title}`;
+  } else {
+    seriesEl.hidden = true;
+  }
+}
+
+const lineIndex = new Map();
+series.flat().forEach((b, i) => lineIndex.set(b.title, i));
+
+function answer(a) {
+  const q = nextQuestion();
+  if (!q) return;
+  state.answers[q.book.title] = a;
+  state.log.push(q.book.title);
+  save();
+  render();
+}
+
+function back() {
+  const title = state.log.pop();
+  if (!title) return;
+  delete state.answers[title];
+  save();
+  render();
+}
+
+$('btn-yes').addEventListener('click', () => answer('y'));
+$('btn-no').addEventListener('click', () => answer('n'));
+$('btn-back').addEventListener('click', back);
+
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.tagName === 'TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (k === 'y') answer('y');
+  else if (k === 'n') answer('n');
+  else if (k === 'backspace' || k === 'arrowleft') { e.preventDefault(); back(); }
+});
+
+$('btn-copy').addEventListener('click', async () => {
+  const text = $('output').value;
+  try { await navigator.clipboard.writeText(text); }
+  catch { $('output').select(); document.execCommand('copy'); }
+  $('copied').hidden = false;
+  setTimeout(() => { $('copied').hidden = true; }, 1500);
+});
+
+$('btn-reset').addEventListener('click', () => {
+  if (!confirm('Clear all your answers and start over?')) return;
+  localStorage.removeItem(STORE_KEY);
+  state = load();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

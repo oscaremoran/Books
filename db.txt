@@ -1,0 +1,18 @@
+# Book database format — copy this file to db.txt and replace the entries with your own.
+#
+# One book per line, fields separated by " | ":
+#   Title | Author | Genre | Subgenres (comma-separated) | Tags (comma-separated, optional)
+#
+# Lines starting with # and blank lines are ignored.
+# Matching is case-insensitive, so "fantasy" and "Fantasy" are the same genre.
+
+Scythe | Neal Shusterman | Scifi | Dystopian | Violence 1/3
+The Stormlight Archive | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3
+Upgrade | Blake Crouch | Scifi | Dystopian | Dark 2/3 
+The Terminal List | Jack Carr | Thriller | Military | Violence 3/3
+Red Rising | Pierce Brown | Scifi | Dystopian | Violence 3/3
+Pendragon | D.J.Machale | Fantasy | Adventure
+Percy Jackson | Rick Riordan | Fantasy | Adventure
+Harry Potter | Neal Shusterman | Scifi | Dystopian
+Scythe | Neal Shusterman | Scifi | Dystopian
+Scythe | Neal Shusterman | Scifi | Dystopian
