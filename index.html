@@ -150,6 +150,26 @@
   .notice { border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; margin: 0 0 12px; }
   .notice[hidden] { display: none; }
   .chip.rated { border-color: var(--accent); }
+
+  /* RPG reader profile. */
+  .rpg { margin-top: 40px; border: 2px solid var(--accent); border-radius: 10px; padding: 20px; background: var(--surface); }
+  .rpg-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .rpg-label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); }
+  .rpg-class { font-size: 1.6rem; font-weight: bold; color: var(--accent); }
+  .rpg-level { font-size: 0.9rem; color: var(--muted); }
+  .rpg-flavor { font-style: italic; color: var(--muted); margin: 4px 0 16px; }
+  .rpg h4 { margin: 16px 0 8px; font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 24px; }
+  .stat { display: grid; grid-template-columns: 3.5ch 1fr 2.5ch; align-items: center; gap: 10px; font-size: 0.9rem; }
+  .stat b { color: var(--accent); }
+  .stat .meter { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .stat .meter > div { height: 100%; background: var(--accent); }
+  .stat .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .stat-note { grid-column: 2 / 4; font-size: 0.75rem; color: var(--muted); margin-top: -4px; }
+  .skills { display: grid; gap: 6px; }
+  .skill { display: flex; justify-content: space-between; gap: 12px; font-size: 0.9rem; }
+  .skill .rank { color: var(--accent); white-space: nowrap; }
+  .rpg-locked { margin-top: 40px; color: var(--muted); font-size: 0.9rem; border: 1px dashed var(--line); border-radius: 10px; padding: 14px 18px; }
   /* Recommendations: a numbered list of titles; click one to open its details. */
   #book-recs { gap: 6px; }
   details.rec { padding: 0; }
@@ -612,6 +632,8 @@ Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
       <button class="primary" id="btn-again">Go again</button>
       <button id="btn-reset">Start over</button>
     </div>
+
+    <div id="profile"></div>
   </section>
 
 </main>
@@ -1047,6 +1069,140 @@ function renderBooks() {
   box.innerHTML = '';
   if (!state.current.length) box.appendChild(el('p', 'empty', "You've read everything on the list! Check back when more books are added."));
   state.current.forEach((rec, i) => box.appendChild(bookCard(rec, i + 1)));
+  renderProfile();
+}
+
+/* ---------- RPG reader profile ---------- */
+const PROFILE_UNLOCK = 10;
+
+// Which genres, subgenres and flags feed each stat, and how much each counts.
+// Very common tags (Adventure, Fantasy, Scifi) count half so specific tastes decide the class.
+// Flags count by level (1/3, 2/3, 3/3).
+const STATS = [
+  { key: 'STR', name: 'Strength',     note: 'battles, monsters, violence',
+    tags: { military: 1, monsters: 1, creature: 1, superheroes: 1 }, flags: ['violence'] },
+  { key: 'DEX', name: 'Dexterity',    note: 'spies, heists, daring escapes',
+    tags: { spy: 1, heist: 1, thriller: 1, adventure: 0.5 }, flags: [] },
+  { key: 'INT', name: 'Intelligence', note: 'science, puzzles, mysteries',
+    tags: { scifi: 0.5, technology: 1, 'space exploration': 1, 'space opera': 1, robots: 1, puzzle: 1, mystery: 1, detective: 1, 'time travel': 1, aliens: 1 }, flags: ['complexity'] },
+  { key: 'WIS', name: 'Wisdom',       note: 'classics, myths, epic sagas',
+    tags: { fantasy: 0.5, classic: 1, 'epic fantasy': 1, epic: 1, mythology: 1, historical: 1, literary: 1, progression: 1 }, flags: [] },
+  { key: 'CON', name: 'Constitution', note: 'survival, dystopias, dark roads',
+    tags: { survival: 1, dystopian: 1, disaster: 1 }, flags: ['dark'] },
+  { key: 'CHA', name: 'Charisma',     note: 'comedy, fairy tales, magic schools',
+    tags: { comedy: 1, 'fairy tale': 1, 'magic school': 1, magic: 1, 'coming of age': 1, dragons: 1 }, flags: ['language'] },
+];
+
+// Class from the two highest stats (order doesn't matter).
+const CLASSES = {
+  'STR+DEX': ['Swashbuckler', 'Strikes first, asks questions never.'],
+  'STR+INT': ['Battle Mage', 'Solves problems with equations and explosions.'],
+  'STR+WIS': ['Paladin', 'Ancient oaths, sharp sword.'],
+  'STR+CON': ['Barbarian', 'Has survived things that would end lesser readers.'],
+  'STR+CHA': ['Gladiator', 'Fights for the crowd, and the crowd loves it.'],
+  'DEX+INT': ['Arcane Trickster', 'Outsmarts the villain, then steals their stuff.'],
+  'DEX+WIS': ['Monk', 'Moves silently through very long series.'],
+  'DEX+CON': ['Ranger', 'Tracks danger across the wilds, never lost for long.'],
+  'DEX+CHA': ['Rogue', 'Charming, quick and probably carrying a stolen map.'],
+  'INT+WIS': ['Archmage', 'Has read the old books and the new ones.'],
+  'INT+CON': ['Artificer', 'Builds a way out of the apocalypse.'],
+  'INT+CHA': ['Illusionist', 'Clever, funny and hard to pin down.'],
+  'WIS+CON': ['Druid', 'At home in the wild places and the old stories.'],
+  'WIS+CHA': ['Bard', 'Knows every legend and tells them better.'],
+  'CON+CHA': ['Troubadour', 'Laughs in the face of doom.'],
+};
+
+// Skill proficiency by how many logged books share the tag.
+const PROFICIENCY = [[8, 'Master'], [5, 'Expert'], [3, 'Adept'], [1, 'Novice']];
+
+// Every book the reader has logged: typed in (counts as liked) or marked as read with a rating.
+function loggedBooks() {
+  const byTitle = new Map();
+  for (const r of state.history) if (r.kind === 'book') byTitle.set(norm(r.book.title), { book: r.book, weight: 1 });
+  for (const { book, label } of state.ratings.values()) {
+    const rating = RATINGS.find((x) => x.label === label);
+    byTitle.set(norm(book.title), { book, weight: rating ? rating.weight : 1 });
+  }
+  return [...byTitle.values()];
+}
+
+function readerProfile(logged) {
+  // Stats: weighted tag and flag hits, scaled so the strongest stat is 20 (minimum 3).
+  const raw = STATS.map((st) => {
+    let pts = 0;
+    for (const { book, weight } of logged) {
+      const tags = [book.genre, ...book.subgenres].map(norm);
+      for (const t of tags) pts += weight * (st.tags[t] || 0);
+      for (const f of book.flags) if (st.flags.includes(norm(f.name))) pts += weight * (f.level || 1);
+    }
+    return pts;
+  });
+  const top = Math.max(...raw, 0.0001);
+  const stats = STATS.map((st, i) => ({ ...st, value: Math.max(3, Math.round(3 + 17 * Math.max(raw[i], 0) / top)) }));
+
+  const [a, b] = [...stats].sort((x, z) => z.value - x.value || STATS.indexOf(x) - STATS.indexOf(z));
+  const pair = [a.key, b.key].sort((x, z) => STATS.findIndex((s) => s.key === x) - STATS.findIndex((s) => s.key === z)).join('+');
+  const [className, flavor] = CLASSES[pair];
+
+  // Skills: subgenres and authors from books the reader liked, most-read first.
+  const counts = new Map();
+  const bump = (key, label) => { const c = counts.get(key) || { label, n: 0 }; c.n++; counts.set(key, c); };
+  for (const { book, weight } of logged) {
+    if (weight <= 0) continue;
+    for (const sub of book.subgenres) bump('s:' + norm(sub), `${sub} Lore`);
+    if (book.author) bump('a:' + norm(book.author), `Disciple of ${book.author}`);
+  }
+  const skills = [...counts.values()].sort((x, z) => z.n - x.n).slice(0, 5)
+    .map((s) => ({ ...s, rank: PROFICIENCY.find(([min]) => s.n >= min)[1] }));
+
+  const xp = logged.length * 100;
+  const level = 1 + Math.floor(logged.length / 5);
+  return { stats, className, flavor, skills, xp, level };
+}
+
+function renderProfile() {
+  const box = $('profile');
+  box.innerHTML = '';
+  const logged = loggedBooks();
+  if (logged.length < PROFILE_UNLOCK) {
+    const left = PROFILE_UNLOCK - logged.length;
+    box.appendChild(el('div', 'rpg-locked',
+      `🔒 Log ${left} more book${left === 1 ? '' : 's'} to unlock your Reader Profile (${logged.length}/${PROFILE_UNLOCK}). ` +
+      'Type books you like, or tap "Read it already" on a pick.'));
+    return;
+  }
+  const p = readerProfile(logged);
+  const card = el('section', 'rpg');
+  const head = el('div', 'rpg-head');
+  const left = el('div');
+  left.append(el('div', 'rpg-label', 'Reader Profile · Class'), el('div', 'rpg-class', p.className));
+  head.append(left, el('div', 'rpg-level', `Level ${p.level} · ${p.xp.toLocaleString()} XP · ${logged.length} books`));
+  card.append(head, el('div', 'rpg-flavor', p.flavor));
+
+  card.appendChild(el('h4', null, 'Stats'));
+  const stats = el('div', 'stats');
+  for (const st of p.stats) {
+    const row = el('div', 'stat');
+    row.title = `${st.name}: ${st.note}`;
+    const meter = el('div', 'meter');
+    const fill = el('div');
+    fill.style.width = `${(st.value / 20) * 100}%`;
+    meter.appendChild(fill);
+    const label = el('b', null, st.key);
+    row.append(label, meter, el('span', 'num', String(st.value)), el('span', 'stat-note', st.note));
+    stats.appendChild(row);
+  }
+  card.appendChild(stats);
+
+  card.appendChild(el('h4', null, 'Skills'));
+  const skills = el('div', 'skills');
+  for (const s of p.skills) {
+    const row = el('div', 'skill');
+    row.append(el('span', null, s.label), el('span', 'rank', `${s.rank} · ${s.n} book${s.n === 1 ? '' : 's'}`));
+    skills.appendChild(row);
+  }
+  card.appendChild(skills);
+  box.appendChild(card);
 }
 
 function renderGenre() {
