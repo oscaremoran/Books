@@ -147,6 +147,11 @@
   .rate-fine          { background: #ffd400; color: #0b0b0b; }
   .rate-good          { background: #a5e6a5; color: #0b3d12; }
   .rate-amazing       { background: #2e9e3e; color: #fff; }
+  .rate-stretch       { background: transparent; color: var(--accent); border: 1px dashed var(--accent); }
+  /* Curator rating, out of 10: a gold badge in the book's details. */
+  .score { display: inline-flex; align-items: baseline; gap: 4px; margin: 8px 0 2px; padding: 3px 10px; border-radius: 4px;
+    background: #f5c518; color: #0b0b0b; font-weight: bold; font-size: 0.95rem; }
+  .score .of { font-size: 0.75rem; font-weight: normal; opacity: 0.75; }
   .notice { border: 1px solid var(--accent); color: var(--accent); border-radius: 6px; padding: 8px 12px; font-size: 0.9rem; margin: 0 0 12px; }
   .notice[hidden] { display: none; }
   .chip.rated { border-color: var(--accent); }
@@ -198,9 +203,12 @@
 <script type="text/plain" id="db">
 # ============================ BOOK DATABASE ============================
 # One book per line, fields separated by " | ":
-#   Title | Author | Genre | Subgenres (comma-separated) | Flags (comma-separated, optional)
+#   Title | Author | Genre | Subgenres (comma-separated) | Flags (comma-separated, optional) | Rating (optional)
 # Flags are content markers with a level, e.g. VIOLENCE 2/3, DARK 1/3.
 #   A flag with no level counts as fully present; a missing flag counts as 0.
+# Rating is your own score for the book out of 10, e.g. 8.7 (shown as a gold badge in its details).
+#   Above 7.0 gives a boost, below 7.0 a nudge down. No rating counts as 7.0 and shows no badge.
+#   With no flags, leave the flags field empty: Title | Author | Genre | Subgenre | | 3
 # Lines starting with # are ignored. Matching is case-insensitive.
 # SERIES: keep the books of a series together, in order, with no blank lines between them.
 #   A blank line starts a new series, so put one between standalone books too.
@@ -658,6 +666,23 @@ const RATINGS = [
   { label: 'Amazing', weight: 1.25 },
 ];
 const LIKED_RATING = 0.75;
+// Content flags: being heavier than anything the reader liked costs FLAG_WEIGHT per level;
+// being lighter than their average costs only this fraction of it (a calm great book is fine).
+const FLAG_UNDER_FACTOR = 0.25;
+// Extra penalty for reaching a flag level that only showed up in books the reader disliked.
+const FLAG_LIMIT_PENALTY = 1.5;
+// A Bad/Awful rating steers away from the rest of that book's series.
+// Score cost per point of negative rating weight.
+const SERIES_DISLIKE = 4;
+// A dislike also counts a little against the book's genre, subgenres and author, and more
+// each time another disliked book shares them: the nth disliked book with a feature applies
+// this fraction of a normal rating (1st 25%, 2nd 50%, 3rd 75%, then full).
+const DISLIKE_STEP = 0.25;
+// Curator rating out of 10 (default 7.0): score bonus per point above or below it.
+const RATING_WEIGHT = 0.5;
+const DEFAULT_RATING = 7;
+// At most this many books by one author in the list.
+const AUTHOR_CAP = 3;
 
 /* ---------- State ---------- */
 const state = {
@@ -667,6 +692,9 @@ const state = {
   profile: new Map(),      // feature key -> weight, accumulated across rounds
   history: [],             // resolved inputs from all rounds
   likedBooks: [],          // books entered or rated well, used for flag matching
+  dislikedBooks: [],       // books rated Bad/Awful, used to learn flag limits
+  dislikedSeries: new Map(), // series id -> summed negative rating weight
+  dislikeCounts: new Map(), // feature key -> number of disliked books with it
   entered: new Set(),      // titles the user typed in (never recommended back)
   typedGenres: new Set(),  // genre/subgenre names the user typed in directly
   ratings: new Map(),      // title -> { book, label } for books marked as read
@@ -689,12 +717,18 @@ function parseDb(text) {
     .map((line) => {
       if (!line) { gap = true; return null; }
       if (gap) { series++; pos = 0; gap = false; }
-      const [title = '', author = '', genre = '', subs = '', flags = ''] = line.split('|').map((f) => f.trim());
-      return { title, author, genre, subgenres: splitList(subs), flags: splitList(flags).map(parseFlag), series, seriesPos: pos++ };
+      const [title = '', author = '', genre = '', subs = '', flags = '', rating = ''] = line.split('|').map((f) => f.trim());
+      return { title, author, genre, subgenres: splitList(subs), flags: splitList(flags).map(parseFlag), rating: parseRating(rating), series, seriesPos: pos++ };
     })
     .filter(Boolean)
     // Drop empty and duplicate titles (first entry wins).
     .filter((b, i, all) => b.title && all.findIndex((o) => norm(o.title) === norm(b.title)) === i);
+}
+
+// "8.7" or "8.7/10" -> 8.7. Anything else (or empty) -> null, meaning unrated.
+function parseRating(text) {
+  const n = parseFloat(text);
+  return n >= 0 && n <= 10 ? Math.round(n * 10) / 10 : null;
 }
 
 // "VIOLENCE 2/3" -> { name: 'VIOLENCE', level: 2, max: 3 }. A bare name counts as fully present.
@@ -864,17 +898,49 @@ function flagLevels(b) {
   return out;
 }
 
-// Average flag intensity across liked books (a missing flag counts as 0).
+// The reader's comfort zone for each flag, learned from liked and disliked books
+// (a missing flag counts as 0):
+//   avg   — average level across liked books
+//   max   — heaviest level in any liked book (going past it is penalized)
+//   limit — lowest level of a disliked book that went past every liked book;
+//           reaching it is penalized extra. A dislike only sets a limit when it was
+//           heavier than everything liked — otherwise the flag wasn't the problem.
 // Returns null when the user has only entered genres, so flags don't affect scoring.
 function flagPreferences() {
-  if (!state.likedBooks.length) return null;
-  const sums = {};
-  for (const b of state.likedBooks) {
-    for (const [name, v] of Object.entries(flagLevels(b))) sums[name] = (sums[name] || 0) + v;
+  const liked = state.likedBooks.map(flagLevels);
+  const disliked = state.dislikedBooks.map(flagLevels);
+  if (!liked.length && !disliked.length) return null;
+  const names = new Set([...liked, ...disliked].flatMap(Object.keys));
+  const prefs = {};
+  for (const name of names) {
+    const levels = liked.map((l) => l[name] || 0);
+    const max = levels.length ? Math.max(...levels) : null;
+    const avg = levels.length ? levels.reduce((a, v) => a + v, 0) / levels.length : null;
+    const over = disliked.map((l) => l[name] || 0).filter((v) => v > 0 && (max === null || v > max));
+    prefs[name] = { avg, max, limit: over.length ? Math.min(...over) : null };
   }
-  for (const name in sums) sums[name] /= state.likedBooks.length;
-  return sums;
+  return prefs;
 }
+
+// How badly a book's flags clash with the reader's comfort zone (0 = fits).
+function flagPenalty(b, prefs) {
+  if (!prefs || !FLAG_WEIGHT) return 0;
+  const levels = flagLevels(b);
+  let penalty = 0;
+  for (const name of new Set([...Object.keys(levels), ...Object.keys(prefs)])) {
+    const v = levels[name] || 0;
+    // A flag the reader has never met in a liked book: they've only read books at level 0.
+    const p = prefs[name] || { avg: 0, max: 0, limit: null };
+    if (p.max !== null) {
+      penalty += Math.max(0, v - p.max) * FLAG_WEIGHT;
+      penalty += Math.max(0, p.avg - v) * FLAG_WEIGHT * FLAG_UNDER_FACTOR;
+    }
+    if (p.limit !== null && v >= p.limit) penalty += FLAG_LIMIT_PENALTY;
+  }
+  return penalty;
+}
+
+const ratingOf = (b) => b.rating ?? DEFAULT_RATING;
 
 // Converts one resolved input into feature weights.
 function inputFeatures(r) {
@@ -924,15 +990,12 @@ function scoreBook(b, prefs = flagPreferences()) {
     if (w > 0) reasons.push({ w, kind: key[0], name: names.get(key) || key.slice(2) });
   }
   reasons.sort((a, z) => z.w - a.w);
+  // A disliked earlier book in the same series counts against the rest of it.
+  match -= (state.dislikedSeries.get(b.series) || 0) * SERIES_DISLIKE;
 
-  let penalty = 0;
-  if (prefs && FLAG_WEIGHT) {
-    const levels = flagLevels(b);
-    for (const name of new Set([...Object.keys(levels), ...Object.keys(prefs)])) {
-      penalty += Math.abs((levels[name] || 0) - (prefs[name] || 0)) * FLAG_WEIGHT;
-    }
-  }
-  return { match, score: match - penalty, reasons: reasons.slice(0, 3) };
+  const penalty = flagPenalty(b, prefs);
+  const bonus = (ratingOf(b) - DEFAULT_RATING) * RATING_WEIGHT;
+  return { match, penalty, score: match - penalty + bonus, reasons: reasons.slice(0, 3) };
 }
 
 const isUnavailable = (b) => state.entered.has(norm(b.title)) || state.ratings.has(norm(b.title));
@@ -966,18 +1029,43 @@ function project(score, best) {
   return 'Awful';
 }
 
-function recommendBooks(count, skip = new Set(), skipSeries = new Set()) {
+// At most AUTHOR_CAP books per author, counting books already on screen (`taken`).
+// With withStretch, the last slot goes to a stretch pick (see stretchPick).
+function recommendBooks(count, { skip = new Set(), skipSeries = new Set(), taken = [], withStretch = false } = {}) {
   const prefs = flagPreferences();
   let best = 0;
   for (const b of state.books) if (!isUnavailable(b)) best = Math.max(best, scoreBook(b, prefs).score);
-  return seriesPicks(skip)
+  const fresh = (r) => !state.recommended.has(norm(r.book.title));
+  const ranked = seriesPicks(skip)
     .filter((b) => !skipSeries.has(b.series))
     .map((b) => { const r = scoreBook(b, prefs); return { book: b, ...r, projected: project(r.score, best) }; })
-    .sort((a, z) =>
-      (z.match > 0) - (a.match > 0) ||
-      state.recommended.has(norm(a.book.title)) - state.recommended.has(norm(z.book.title)) ||
-      z.score - a.score)
-    .slice(0, count);
+    .sort((a, z) => (z.match > 0) - (a.match > 0) || fresh(z) - fresh(a) || z.score - a.score);
+
+  const perAuthor = new Map();
+  const authorOk = (b) => (perAuthor.get(norm(b.author)) || 0) < AUTHOR_CAP;
+  const take = (r) => { out.push(r); perAuthor.set(norm(r.book.author), (perAuthor.get(norm(r.book.author)) || 0) + 1); };
+  for (const b of taken) perAuthor.set(norm(b.author), (perAuthor.get(norm(b.author)) || 0) + 1);
+
+  const out = [];
+  const main = withStretch ? count - 1 : count;
+  for (const r of ranked) if (out.length < main && authorOk(r.book)) take(r);
+  if (withStretch) {
+    const s = stretchPick(ranked.filter((r) => !out.includes(r) && authorOk(r.book)), fresh);
+    if (s) take({ ...s, stretch: true });
+  }
+  // If the cap or the stretch left gaps (only a few authors left), fill them anyway.
+  for (const r of ranked) if (out.length < count && !out.some((o) => o.book === r.book)) take(r);
+  return out;
+}
+
+// Something outside the reader's usual taste: none of its subgenres are in the profile,
+// its content flags fit, and it's one of the best-rated (by curator rating) such books.
+function stretchPick(candidates, fresh) {
+  const known = (s) => (state.profile.get('s:' + norm(s)) || 0) > 0;
+  return candidates
+    .filter((r) => r.book.subgenres.length && !r.book.subgenres.some(known) && r.penalty <= 1 &&
+      !state.dislikedSeries.has(r.book.series))
+    .sort((a, z) => fresh(z) - fresh(a) || ratingOf(z.book) - ratingOf(a.book) || z.score - a.score)[0] || null;
 }
 
 // One genre or subgenre to try. Prefers ones not already in the user's taste,
@@ -1018,15 +1106,23 @@ function el(tag, cls, text) {
 }
 
 // One list row: the title, which opens to show the full description.
-function bookCard({ book, reasons, projected }, rank) {
+function bookCard({ book, reasons, projected, stretch }, rank) {
   const row = el('details', 'card rec');
   const summary = el('summary');
-  const badge = el('span', `enjoy rate-${projected.toLowerCase()}`, projected);
-  badge.title = `Projected enjoyment: ${projected}`;
+  const badge = stretch
+    ? el('span', 'enjoy rate-stretch', 'Stretch')
+    : el('span', `enjoy rate-${projected.toLowerCase()}`, projected);
+  badge.title = stretch ? 'Something different from what you usually read' : `Projected enjoyment: ${projected}`;
   summary.append(el('span', 'rank', String(rank)), el('span', 'title', book.title), badge);
   row.appendChild(summary);
   const c = el('div', 'rec-body');
   row.appendChild(c);
+  if (book.rating != null) {
+    const score = el('div', 'score', '★ ' + book.rating.toFixed(1));
+    score.appendChild(el('span', 'of', '/10'));
+    score.title = 'Curator rating';
+    c.appendChild(score);
+  }
   c.appendChild(el('div', 'meta', [book.author, book.genre, book.subgenres.join(', ')].filter(Boolean).join(' · ')));
   const flags = book.flags.filter((f) => f.level > 0);
   if (flags.length) {
@@ -1035,7 +1131,9 @@ function bookCard({ book, reasons, projected }, rank) {
     for (const f of flags) chips.appendChild(flagBadge(f));
     c.appendChild(chips);
   }
-  const why = reasonText(reasons);
+  const why = stretch
+    ? `A stretch: something different for you (${book.subgenres.join(', ')}), chosen because the content fits what you like`
+    : reasonText(reasons);
   if (why) c.appendChild(el('div', 'why', why));
 
   // "Read it already" -> rating buttons.
@@ -1234,13 +1332,31 @@ function renderHistory() {
 // Marks a book as read, folds the rating into the taste profile, and swaps in a new pick.
 function rateBook(book, rating) {
   state.ratings.set(norm(book.title), { book, label: rating.label });
-  for (const [k, w] of bookFeatures(book)) state.profile.set(k, (state.profile.get(k) || 0) + w * rating.weight);
+  if (rating.weight > 0) {
+    for (const [k, w] of bookFeatures(book)) state.profile.set(k, (state.profile.get(k) || 0) + w * rating.weight);
+  } else {
+    // A dislike mostly hits this book's series. Its genre, subgenres and author take a small
+    // hit that grows only when more disliked books share them, so one disliked fantasy book
+    // barely moves other fantasy books, but a third one does.
+    for (const [k, w] of bookFeatures(book)) {
+      const n = (state.dislikeCounts.get(k) || 0) + 1;
+      state.dislikeCounts.set(k, n);
+      state.profile.set(k, (state.profile.get(k) || 0) + w * rating.weight * Math.min(1, n * DISLIKE_STEP));
+    }
+    state.dislikedSeries.set(book.series, (state.dislikedSeries.get(book.series) || 0) - rating.weight);
+    state.dislikedBooks.push(book);
+  }
   if (rating.weight >= LIKED_RATING) state.likedBooks.push(book);
 
   const i = state.current.findIndex((r) => r.book === book);
-  const onScreen = new Set(state.current.map((r) => norm(r.book.title)));
-  const otherSeries = new Set(state.current.filter((r) => r.book !== book).map((r) => r.book.series));
-  const [next] = recommendBooks(1, onScreen, otherSeries);
+  const others = state.current.filter((r) => r.book !== book);
+  const [next] = recommendBooks(1, {
+    skip: new Set(state.current.map((r) => norm(r.book.title))),
+    skipSeries: new Set(others.map((r) => r.book.series)),
+    taken: others.map((r) => r.book),
+    // Replacing the stretch pick gives another stretch pick.
+    withStretch: i !== -1 && state.current[i].stretch,
+  });
   if (i !== -1) {
     if (next) { state.current[i] = next; state.recommended.add(norm(next.book.title)); }
     else state.current.splice(i, 1);
@@ -1265,6 +1381,9 @@ $('btn-reset').addEventListener('click', () => {
   state.profile.clear();
   state.history = [];
   state.likedBooks = [];
+  state.dislikedBooks = [];
+  state.dislikedSeries.clear();
+  state.dislikeCounts.clear();
   state.entered.clear();
   state.typedGenres.clear();
   state.ratings.clear();
@@ -1304,7 +1423,7 @@ $('like-form').addEventListener('submit', (e) => {
   state.history.push(...resolved);
   addToProfile(resolved);
 
-  state.current = recommendBooks(MAX_BOOK_RECS);
+  state.current = recommendBooks(MAX_BOOK_RECS, { withStretch: true });
   for (const { book } of state.current) state.recommended.add(norm(book.title));
   setNotice('');
   renderBooks();
