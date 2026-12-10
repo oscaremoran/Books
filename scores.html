@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Score Books</title>
+<style>
+  /* Yellow on black, matching Next Read. */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0b;
+    --surface: #171717;
+    --ink: #f5f5f0;
+    --muted: #a3a39a;
+    --line: #333330;
+    --accent: #ffd400;
+    --accent-ink: #0b0b0b;
+    --gold: #f5c518;
+    --warn: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Georgia, "Iowan Old Style", serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 80px; }
+  h1 { font-size: 2.2rem; margin: 0 0 8px; letter-spacing: -0.02em; color: var(--accent); }
+  p.lede { color: var(--muted); margin: 0 0 24px; }
+  [hidden] { display: none !important; }
+
+  button, input { font: inherit; }
+  button { cursor: pointer; border-radius: 6px; padding: 8px 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: bold; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  .hint { color: var(--muted); font-size: 0.9rem; }
+  .error { color: var(--warn); }
+
+  /* Toolbar stays on screen while scrolling. */
+  .toolbar { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .toolbar .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .toolbar input[type=search] { flex: 1; min-width: 160px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; }
+  .seg button.on { background: var(--accent); color: var(--accent-ink); }
+  .progress { font-size: 0.9rem; color: var(--muted); margin-top: 8px; display: flex; justify-content: space-between; gap: 12px; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin-top: 6px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width 0.2s; }
+  #status { color: var(--accent); }
+
+  details.scale { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 16px; margin-bottom: 16px; }
+  details.scale summary { cursor: pointer; font-weight: bold; }
+  .scale table { border-collapse: collapse; margin-top: 8px; font-size: 0.9rem; }
+  .scale td { padding: 2px 12px 2px 0; vertical-align: top; }
+  .scale td:first-child { color: var(--gold); font-weight: bold; text-align: right; }
+
+  /* One card per series; standalone books get their own card. */
+  .series { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; margin-bottom: 10px; }
+  .book { display: flex; gap: 12px; align-items: center; padding: 8px 14px; }
+  .book + .book { border-top: 1px solid var(--line); }
+  .book .info { flex: 1; min-width: 0; }
+  .book .title { font-weight: bold; }
+  .book .meta { color: var(--muted); font-size: 0.8rem; }
+  .book .said { width: 11ch; font-size: 0.8rem; color: var(--muted); text-align: right; }
+  .book input { width: 4.5ch; padding: 6px 4px; text-align: center; font-weight: bold; border-radius: 4px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .book input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .book input.has { background: var(--gold); color: #0b0b0b; border-color: var(--gold); }
+  .book input.bad { border-color: var(--warn); outline-color: var(--warn); color: var(--warn); background: var(--bg); }
+  .book.changed .title::after { content: " •"; color: var(--accent); }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Score Books</h1>
+  <p class="lede">Give each book a score from 1 to 10 (decimals like 8.5 are fine). Press Return to jump to the next unscored book. Press Save to write the scores into index.html.</p>
+
+  <section id="screen-open">
+    <button id="btn-open" class="primary" type="button">Open index.html</button>
+    <input id="file-input" type="file" accept=".html,text/html" hidden>
+    <p class="hint">Pick the index.html in your Books folder.</p>
+    <p id="open-error" class="error" hidden></p>
+  </section>
+
+  <section id="screen-work" hidden>
+    <div class="toolbar">
+      <div class="row">
+        <div class="seg" role="group" aria-label="Show">
+          <button type="button" data-filter="unscored" class="on">Unscored</button>
+          <button type="button" data-filter="all">All</button>
+        </div>
+        <input id="search" type="search" placeholder="Search title or author" aria-label="Search title or author">
+        <button id="btn-save" class="primary" type="button" disabled>Save</button>
+      </div>
+      <div class="progress"><span id="count"></span><span id="status"></span></div>
+      <div class="bar"><div id="bar"></div></div>
+    </div>
+
+    <details class="scale">
+      <summary>Rating scale</summary>
+      <table id="scale"></table>
+    </details>
+
+    <div id="list"></div>
+  </section>
+</main>
+
+<script>
+const SCALE = [
+  [10, 'Legendary masterpiece', 'One of the best books ever written'],
+  [9, 'Outstanding', "An all-time favorite you'd push on anyone"],
+  [8, 'Excellent', 'Hard to put down, would happily reread'],
+  [7, 'Good', "A solid read you'd recommend (unscored books count as 7)"],
+  [6, 'Decent', 'Enjoyable but forgettable, real flaws'],
+  [5, 'Mediocre', 'Finishing it felt like a chore'],
+  [4, 'Weak', "You'd tell people to skip it"],
+  [3, 'Bad', 'Poorly written or boring, annoyed you read it'],
+  [2, 'Terrible', "Barely got through it, or didn't"],
+  [1, 'Waste of time', 'A huge, pathetic waste of time'],
+];
+const DRAFT_KEY = 'book-scores-draft';
+const DB_OPEN = '<script type="text/plain" id="db">';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+let source = '';       // the whole index.html as last opened or saved
+let dbLines = [];      // lines of the book list block
+let dbStart = 0, dbEnd = 0;
+let books = [];        // { line, title, author, genre, subs, series, saved, score, input, row }
+let fileHandle = null; // set when the browser can write back to the file directly
+let filter = 'unscored';
+
+/* ---------- Scores ---------- */
+// '' = unscored; otherwise a number 0–10 with at most one decimal. null = invalid.
+function cleanScore(text) {
+  const t = text.trim();
+  if (!t) return '';
+  if (!/^\d{1,2}(\.\d)?$/.test(t)) return null;
+  const n = Number(t);
+  return n >= 0 && n <= 10 ? String(n) : null;
+}
+const scaleLabel = (s) => s === '' ? '' : SCALE.find(([n]) => n === Math.min(10, Math.max(1, Math.floor(Number(s)))))[1];
+
+/* ---------- Reading and writing index.html ---------- */
+function parse(text) {
+  dbStart = text.indexOf(DB_OPEN);
+  dbEnd = dbStart < 0 ? -1 : text.indexOf('<\/script>', dbStart);
+  if (dbStart < 0 || dbEnd < 0) throw new Error("That file doesn't have the book list in it. Pick the index.html from your Books folder.");
+  source = text;
+  dbLines = text.slice(dbStart, dbEnd).split('\n');
+  books = [];
+  let series = 0, gap = true;
+  dbLines.forEach((line, i) => {
+    const t = line.trim();
+    if (i === 0 || t.startsWith('#')) return;
+    if (!t) { gap = true; return; }
+    if (gap) { series++; gap = false; }
+    const f = t.split('|').map((x) => x.trim());
+    const saved = cleanScore(f[5] || '') || '';
+    books.push({ line: i, title: f[0], author: f[1] || '', genre: f[2] || '', subs: f[3] || '', series, saved, score: saved });
+  });
+  if (!books.length) throw new Error('No books found in that file.');
+}
+
+// The book's line with its score as the last field, e.g. "Title | ... | Violence 2/3 | 8.5".
+function lineWithScore(line, score) {
+  const indent = line.match(/^\s*/)[0];
+  const f = line.trim().split('|').map((x) => x.trim());
+  while (f.length < 5) f.push('');
+  return indent + f.slice(0, 5).join(' | ').trimEnd() + ' |' + (score ? ' ' + score : '');
+}
+
+function buildFile() {
+  const lines = dbLines.slice();
+  for (const b of books) if (b.score !== b.saved) lines[b.line] = lineWithScore(lines[b.line], b.score);
+  return source.slice(0, dbStart) + lines.join('\n') + source.slice(dbEnd);
+}
+
+async function openFile() {
+  $('open-error').hidden = true;
+  if (window.showOpenFilePicker) {
+    try {
+      [fileHandle] = await window.showOpenFilePicker({ types: [{ description: 'HTML', accept: { 'text/html': ['.html'] } }] });
+      load(await (await fileHandle.getFile()).text());
+    } catch (e) {
+      if (e.name !== 'AbortError') showOpenError(e);
+    }
+  } else {
+    $('file-input').click();
+  }
+}
+
+$('file-input').addEventListener('change', async () => {
+  const file = $('file-input').files[0];
+  if (file) { fileHandle = null; load(await file.text()); }
+});
+
+function showOpenError(e) {
+  $('open-error').textContent = e.message;
+  $('open-error').hidden = false;
+}
+
+function load(text) {
+  try { parse(text); } catch (e) { showOpenError(e); return; }
+  // Bring back scores typed earlier but never saved.
+  let draft = {};
+  try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY)) || {}; } catch {}
+  let restored = 0;
+  for (const b of books) {
+    if (b.title in draft && draft[b.title] !== b.saved) { b.score = draft[b.title]; restored++; }
+  }
+  render();
+  $('screen-open').hidden = true;
+  $('screen-work').hidden = false;
+  update(restored ? `Brought back ${restored} unsaved score${restored === 1 ? '' : 's'}. Press Save to keep them.` : '');
+}
+
+async function save() {
+  if (books.some((b) => b.input.classList.contains('bad'))) {
+    update('Fix the scores outlined in red first (1 to 10, one decimal).');
+    return;
+  }
+  let text;
+  try {
+    if (fileHandle) {
+      // index.html may have changed since it was opened (books added or removed elsewhere):
+      // re-read it and put the new scores onto the current version, matched by title.
+      const current = await (await fileHandle.getFile()).text();
+      if (current !== source) {
+        const typed = new Map(books.filter((b) => b.score !== b.saved).map((b) => [b.title, b.score]));
+        parse(current);
+        for (const b of books) if (typed.has(b.title)) b.score = typed.get(b.title);
+      }
+      text = buildFile();
+      const w = await fileHandle.createWritable();
+      await w.write(text);
+      await w.close();
+    } else {
+      // No direct write access in this browser: download a copy to replace index.html with.
+      text = buildFile();
+      const a = el('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/html' }));
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+  } catch (e) {
+    update('Could not save: ' + e.message);
+    return;
+  }
+  const n = books.filter((b) => b.score !== b.saved).length;
+  parse(text);
+  for (const b of books) b.score = b.saved;
+  localStorage.removeItem(DRAFT_KEY);
+  render();
+  update(fileHandle
+    ? `Saved ${n} score${n === 1 ? '' : 's'} to index.html.`
+    : `Downloaded index.html with ${n} new score${n === 1 ? '' : 's'}. Replace the one in your Books folder with it.`);
+}
+
+/* ---------- Page ---------- */
+function render() {
+  const list = $('list');
+  list.innerHTML = '';
+  let card = null, series = -1;
+  for (const b of books) {
+    if (b.series !== series) { series = b.series; card = el('div', 'series'); list.appendChild(card); }
+    const row = el('div', 'book');
+    const info = el('div', 'info');
+    info.append(el('div', 'title', b.title), el('div', 'meta', [b.author, b.genre, b.subs].filter(Boolean).join(' · ')));
+    const said = el('div', 'said');
+    const input = el('input');
+    input.type = 'text';
+    input.inputMode = 'decimal';
+    input.value = b.score;
+    input.setAttribute('aria-label', 'Score for ' + b.title);
+    input.addEventListener('input', () => onScore(b));
+    input.addEventListener('keydown', (e) => onKey(e, b));
+    row.append(info, said, input);
+    card.appendChild(row);
+    Object.assign(b, { input, row, said });
+    paint(b);
+  }
+  applyFilter();
+}
+
+function paint(b) {
+  const s = cleanScore(b.input.value);
+  b.input.classList.toggle('bad', s === null);
+  b.input.classList.toggle('has', !!s);
+  b.said.textContent = s ? scaleLabel(s) : '';
+  b.row.classList.toggle('changed', b.score !== b.saved);
+}
+
+function onScore(b) {
+  const s = cleanScore(b.input.value);
+  if (s !== null) b.score = s;
+  paint(b);
+  const draft = {};
+  for (const x of books) if (x.score !== x.saved) draft[x.title] = x.score;
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  update();
+}
+
+// Return: next unscored book (or just the next one). Up/Down arrows: previous/next book.
+function onKey(e, b) {
+  const shown = books.filter((x) => !x.row.hidden);
+  const i = shown.indexOf(b);
+  let target = null;
+  if (e.key === 'Enter') target = shown.slice(i + 1).find((x) => !x.score) || shown[i + 1];
+  else if (e.key === 'ArrowDown') target = shown[i + 1];
+  else if (e.key === 'ArrowUp') target = shown[i - 1];
+  else return;
+  e.preventDefault();
+  if (target) { target.input.focus(); target.input.select(); }
+}
+
+// A book stays visible in the Unscored view while you're typing in it; the filter
+// re-applies when you switch views or search.
+function applyFilter() {
+  const q = $('search').value.trim().toLowerCase();
+  for (const b of books) {
+    const match = !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q);
+    b.row.hidden = !match || (filter === 'unscored' && !!b.score);
+  }
+  for (const card of $('list').children) card.hidden = [...card.children].every((r) => r.hidden);
+  let empty = $('list').querySelector('.empty');
+  const none = [...$('list').children].every((c) => c.hidden || c.classList.contains('empty'));
+  if (none && !empty) { empty = el('p', 'empty', filter === 'unscored' && !q ? 'Every book has a score.' : 'No books match.'); $('list').appendChild(empty); }
+  if (!none && empty) empty.remove();
+}
+
+function update(message) {
+  const scored = books.filter((b) => b.score).length;
+  const changed = books.filter((b) => b.score !== b.saved).length;
+  $('count').textContent = `${scored} of ${books.length} scored` + (changed ? ` · ${changed} unsaved` : '');
+  $('bar').style.width = (scored / books.length * 100) + '%';
+  $('btn-save').disabled = !changed;
+  if (message !== undefined) $('status').textContent = message;
+}
+
+for (const btn of document.querySelectorAll('[data-filter]')) {
+  btn.addEventListener('click', () => {
+    filter = btn.dataset.filter;
+    for (const b of document.querySelectorAll('[data-filter]')) b.classList.toggle('on', b === btn);
+    applyFilter();
+  });
+}
+$('search').addEventListener('input', applyFilter);
+$('btn-open').addEventListener('click', openFile);
+$('btn-save').addEventListener('click', save);
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (!$('btn-save').disabled) save(); }
+});
+window.addEventListener('beforeunload', (e) => { if (books.some((b) => b.score !== b.saved)) e.preventDefault(); });
+
+for (const [n, name, desc] of SCALE) {
+  const tr = el('tr');
+  tr.append(el('td', null, String(n)), el('td', null, `${name}: ${desc}`));
+  $('scale').appendChild(tr);
+}
+</script>
+</body>
+</html>
