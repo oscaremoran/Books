@@ -208,6 +208,22 @@
 #   A flag with no level counts as fully present; a missing flag counts as 0.
 # Rating is your own score for the book out of 10, e.g. 8.7 (shown as a gold badge in its details).
 #   Above 7.0 gives a boost, below 7.0 a nudge down. No rating counts as 7.0 and shows no badge.
+#   Examples (the last field is the rating):
+#     With flags:     The Final Empire | Brandon Sanderson | Fantasy | Epic Fantasy, Heist | Complexity 1/3, Violence 2/3 | 9.2
+#     Without flags:  Some Book | Some Author | Fantasy | Adventure | | 8.0
+#     No rating:      Some Book | Some Author | Fantasy | Adventure | |
+#   Every book line ends with | — type the rating after the last one.
+#   Rating scale (decimals like 8.5 are fine):
+#     10  Legendary masterpiece: one of the best books ever written
+#      9  Outstanding: an all-time favorite you'd push on anyone
+#      8  Excellent: hard to put down, would happily reread
+#      7  Good: a solid read you'd recommend (unrated books count as 7)
+#      6  Decent: enjoyable but forgettable, real flaws
+#      5  Mediocre: finishing it felt like a chore
+#      4  Weak: you'd tell people to skip it
+#      3  Bad: poorly written or boring, annoyed you read it
+#      2  Terrible: barely got through it, or didn't
+#      1  A huge, pathetic waste of time
 #   With no flags, leave the flags field empty: Title | Author | Genre | Subgenre | | 3
 # Lines starting with # are ignored. Matching is case-insensitive.
 # SERIES: keep the books of a series together, in order, with no blank lines between them.
@@ -215,386 +231,382 @@
 #   Recommendations show at most one book per series: the next one the reader hasn't read.
 # ======================================================================
 
-Scythe | Neal Shusterman | Scifi | Dystopian | Violence 2/3
-Thunderhead | Neal Shusterman | Scifi | Dystopian | Violence 2/3
-The Toll | Neal Shusterman | Scifi | Dystopian | Violence 2/3, Complexity 2/3
-
-The Way of Kings (Stormlight #1) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
-Words of Radiance (Stormlight #2) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
-Oathbringer (Stormlight #3) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3
-Rhythm of War (Stormlight #4) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3
-Wind and Truth (Stormlight #5) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3
-
-The Final Empire | Brandon Sanderson | Fantasy | Epic Fantasy, Heist | Complexity 1/3, Violence 2/3
-The Well of Ascension | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
-The Hero of Ages | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3
-The Alloy of Law | Brandon Sanderson | Fantasy | Epic Fantasy, Western | Complexity 1/3, Violence 1/3
-Shadows of Self | Brandon Sanderson | Fantasy | Epic Fantasy, Mystery | Complexity 1/3, Violence 2/3
-The Bands of Mourning | Brandon Sanderson | Fantasy | Epic Fantasy, Adventure | Complexity 1/3, Violence 1/3
-The Lost Metal | Brandon Sanderson | Fantasy | Epic Fantasy, Mystery | Complexity 2/3, Violence 2/3
-
-The Rithmatist | Brandon Sanderson | Fantasy | Magic School, Mystery | Complexity 1/3
-
-Upgrade | Blake Crouch | Scifi | Dystopian | Dark 2/3
-
-Recursion | Blake Crouch | Scifi | Thriller | Dark 3/3
-
-The Terminal List | Jack Carr | Thriller | Military | Violence 3/3
-True Believer | Jack Carr | Thriller | Military | Violence 3/3
-Savage Son | Jack Carr | Thriller | Military | Violence 3/3
-The Devil's Hand | Jack Carr | Thriller | Military | Violence 3/3
-In the Blood | Jack Carr | Thriller | Military | Violence 3/3
-Only the Dead | Jack Carr | Thriller | Military | Violence 3/3
-Red Sky Mourning | Jack Carr | Thriller | Military | Violence 3/3
-
-Red Rising | Pierce Brown | Scifi | Dystopian | Violence 3/3
-Golden Son | Pierce Brown | Scifi | Dystopian | Violence 3/3
-Morning Star | Pierce Brown | Scifi | Dystopian | Violence 3/3
-Iron Gold | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Complexity 2/3
-Dark Age | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Dark 3/3, Complexity 2/3
-Light Bringer | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Complexity 2/3
-
-The Merchant of Death (Pendragon #1) | D.J. MacHale | Fantasy | Adventure
-The Lost City of Faar (Pendragon #2) | D.J. MacHale | Fantasy | Adventure
-The Never War (Pendragon #3) | D.J. MacHale | Fantasy | Adventure
-The Reality Bug (Pendragon #4) | D.J. MacHale | Fantasy | Adventure
-Black Water (Pendragon #5) | D.J. MacHale | Fantasy | Adventure
-The Rivers of Zadaa (Pendragon #6) | D.J. MacHale | Fantasy | Adventure
-The Quillan Games (Pendragon #7) | D.J. MacHale | Fantasy | Adventure
-The Pilgrims of Rayne (Pendragon #8) | D.J. MacHale | Fantasy | Adventure
-Raven Rise (Pendragon #9) | D.J. MacHale | Fantasy | Adventure | Dark 1/3
-The Soldiers of Halla (Pendragon #10) | D.J. MacHale | Fantasy | Adventure | Dark 1/3
-
-SYLO | D.J. MacHale | Scifi | Thriller, Military | Violence 1/3
-
-The Lightning Thief (Percy Jackson #1) | Rick Riordan | Fantasy | Adventure, Mythology
-The Sea of Monsters (Percy Jackson #2) | Rick Riordan | Fantasy | Adventure, Mythology
-The Titan's Curse (Percy Jackson #3) | Rick Riordan | Fantasy | Adventure, Mythology
-The Battle of the Labyrinth (Percy Jackson #4) | Rick Riordan | Fantasy | Adventure, Mythology
-The Last Olympian (Percy Jackson #5) | Rick Riordan | Fantasy | Adventure, Mythology | Violence 1/3
-The Chalice of the Gods (Percy Jackson #6) | Rick Riordan | Fantasy | Adventure, Mythology
-Wrath of the Triple Goddess (Percy Jackson #7) | Rick Riordan | Fantasy | Adventure, Mythology
-
-Harry Potter and the Sorcerer's Stone | J.K. Rowling | Fantasy | Adventure, Magic School
-Harry Potter and the Chamber of Secrets | J.K. Rowling | Fantasy | Adventure, Magic School
-Harry Potter and the Prisoner of Azkaban | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 1/3
-Harry Potter and the Goblet of Fire | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 1/3
-Harry Potter and the Order of the Phoenix | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3
-Harry Potter and the Half-Blood Prince | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3
-Harry Potter and the Deathly Hallows | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3, Violence 1/3
-
-Prey | Michael Crichton | Scifi | Thriller | Dark 2/3
-
-The Great Train Robbery | Michael Crichton | Thriller | Heist, Historical | Complexity 1/3
-
-Jurassic Park | Michael Crichton | Scifi | Adventure | Violence 2/3
-The Lost World | Michael Crichton | Scifi | Adventure | Violence 2/3
-
-Micro | Michael Crichton | Scifi | Adventure | Dark 2/3
-
-Sphere | Michael Crichton | Scifi | Thriller | Dark 2/3
-
-Timeline | Michael Crichton | Scifi | Adventure, Time Travel | Violence 2/3
-
-Eruption | Michael Crichton | Thriller | Disaster, Adventure | Violence 1/3
-
-The Andromeda Strain | Michael Crichton | Scifi | Thriller, Disaster | Complexity 2/3
-The Andromeda Evolution | Daniel H. Wilson | Scifi | Thriller, Disaster | Complexity 2/3
-
-Beast | Peter Benchley | Thriller | Creature, Adventure | Violence 1/3
-
-Ready Player One | Ernest Cline | Scifi | Adventure | Language 2/3
-Ready Player Two | Ernest Cline | Scifi | Adventure | Language 2/3
-
-Armada | Ernest Cline | Scifi | Adventure | Violence 1/3
-
-Revenge of Magic | James Riley | Fantasy | Adventure | Dark 1/3
-The Last Dragon | James Riley | Fantasy | Adventure | Dark 1/3
-The Future King | James Riley | Fantasy | Adventure | Dark 1/3
-The Timeless One | James Riley | Fantasy | Adventure | Dark 1/3
-The Final Spell | James Riley | Fantasy | Adventure | Dark 1/3
-
-Ender's Game | Orson Scott Card | Scifi | Adventure | Language 1/3
-Speaker for the Dead | Orson Scott Card | Scifi | Space Opera | Complexity 2/3
-Xenocide | Orson Scott Card | Scifi | Space Opera | Complexity 3/3
-Children of the Mind | Orson Scott Card | Scifi | Space Opera | Complexity 3/3
-
-The Maze Runner | James Dashner | Scifi | Thriller | Dark 2/3
-The Scorch Trials | James Dashner | Scifi | Thriller, Dystopian | Dark 2/3, Violence 2/3
-The Death Cure | James Dashner | Scifi | Thriller, Dystopian | Dark 2/3, Violence 2/3
-
-The Golden Compass (His Dark Materials #1) | Philip Pullman | Fantasy | Adventure | Dark 2/3
-The Subtle Knife (His Dark Materials #2) | Philip Pullman | Fantasy | Adventure | Dark 3/3
-The Amber Spyglass (His Dark Materials #3) | Philip Pullman | Fantasy | Adventure | Dark 3/3, Complexity 2/3
-
-The Ruins of Gorlan (Ranger's Apprentice #1) | John Flanagan | Fantasy | Adventure
-The Burning Bridge (Ranger's Apprentice #2) | John Flanagan | Fantasy | Adventure
-The Icebound Land (Ranger's Apprentice #3) | John Flanagan | Fantasy | Adventure
-The Battle for Skandia (Ranger's Apprentice #4) | John Flanagan | Fantasy | Adventure | Violence 1/3
-The Sorcerer of the North (Ranger's Apprentice #5) | John Flanagan | Fantasy | Adventure
-The Siege of Macindaw (Ranger's Apprentice #6) | John Flanagan | Fantasy | Adventure | Violence 1/3
-Erak's Ransom (Ranger's Apprentice #7) | John Flanagan | Fantasy | Adventure
-The Kings of Clonmel (Ranger's Apprentice #8) | John Flanagan | Fantasy | Adventure
-Halt's Peril (Ranger's Apprentice #9) | John Flanagan | Fantasy | Adventure
-The Emperor of Nihon-Ja (Ranger's Apprentice #10) | John Flanagan | Fantasy | Adventure
-The Lost Stories (Ranger's Apprentice #11) | John Flanagan | Fantasy | Adventure
-The Royal Ranger (Ranger's Apprentice #12) | John Flanagan | Fantasy | Adventure
-
-The Dragonet Prophecy (Wings of Fire #1) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Lost Heir (Wings of Fire #2) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Hidden Kingdom (Wings of Fire #3) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Dark Secret (Wings of Fire #4) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Brightest Night (Wings of Fire #5) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-Moon Rising (Wings of Fire #6) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-Winter Turning (Wings of Fire #7) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-Escaping Peril (Wings of Fire #8) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-Talons of Power (Wings of Fire #9) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-Darkness of Dragons (Wings of Fire #10) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Lost Continent (Wings of Fire #11) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Hive Queen (Wings of Fire #12) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Poison Jungle (Wings of Fire #13) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Dangerous Gift (Wings of Fire #14) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-The Flames of Hope (Wings of Fire #15) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3
-
-A World without Heroes | Brandon Mull | Fantasy | Adventure | Violence 1/3
-Seeds of Rebellion | Brandon Mull | Fantasy | Adventure | Violence 1/3
-Chasing the Prophecy | Brandon Mull | Fantasy | Adventure | Violence 1/3
-
-Fragment | Warren Fahy | Scifi | Adventure | Violence 2/3
-Pandemonium | Warren Fahy | Scifi | Adventure | Violence 2/3
-
-I, Robot | Isaac Asimov | Scifi | Robots, Classic | Complexity 1/3
-
-Rendezvous with Rama | Arthur C. Clarke | Scifi | Space Exploration, Classic | Complexity 2/3
-Rama II | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3
-The Garden of Rama | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3
-Rama Revealed | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3
-
-The Martian | Andy Weir | Scifi | Space Exploration, Survival | Language 2/3
-
-Project Hail Mary | Andy Weir | Scifi | Space Exploration, Survival | Language 1/3
-
-Meg | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
-The Trench | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
-Meg: Primal Waters | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
-Meg: Hell's Aquarium | Steve Alten | Thriller | Creature, Adventure | Violence 2/3
-Meg: Nightstalkers | Steve Alten | Thriller | Creature, Adventure | Violence 3/3
-Meg: Generations | Steve Alten | Thriller | Creature, Adventure | Violence 3/3
-
-Illuminae | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3
-Gemina | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3
-Obsidio | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3
-
-The Hunger Games | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 2/3
-Catching Fire | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 2/3
-Mockingjay | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 3/3, Dark 2/3
-
-Winter World | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3
-The Solar War | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3
-The Lost Colony | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3
-
-Delta-v | Daniel Suarez | Scifi | Space Exploration, Thriller | Complexity 2/3
-Critical Mass | Daniel Suarez | Scifi | Space Exploration, Thriller | Complexity 2/3
-
-Lock In | John Scalzi | Scifi | Mystery, Thriller | Language 2/3
-Head On | John Scalzi | Scifi | Mystery, Thriller | Language 2/3
-
-The Kaiju Preservation Society | John Scalzi | Scifi | Creature, Comedy | Language 2/3
-
-The Hobbit | J.R.R. Tolkien | Fantasy | Adventure, Classic | Complexity 1/3
-The Lord of the Rings | J.R.R. Tolkien | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 1/3
-
-Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3, Violence 2/3
-Dune Messiah | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
-Children of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
-God Emperor of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
-Heretics of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
-Chapterhouse: Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3
-
-Eragon | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 1/3
-Eldest | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3
-Brisingr | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Complexity 2/3
-Inheritance | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Complexity 2/3
-Murtagh | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Dark 1/3
-
-The Hitchhiker's Guide to the Galaxy | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
-The Restaurant at the End of the Universe | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
-Life, the Universe and Everything | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
-So Long, and Thanks for All the Fish | Douglas Adams | Scifi | Comedy, Classic | Language 1/3
-Mostly Harmless | Douglas Adams | Scifi | Comedy, Classic | Language 1/3, Dark 1/3
-
-Fablehaven | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3
-Rise of the Evening Star | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3
-
-The Lost Hero | Rick Riordan | Fantasy | Adventure, Mythology
-The Son of Neptune | Rick Riordan | Fantasy | Adventure, Mythology
-The Mark of Athena | Rick Riordan | Fantasy | Adventure, Mythology
-The House of Hades | Rick Riordan | Fantasy | Adventure, Mythology | Dark 1/3
-The Blood of Olympus | Rick Riordan | Fantasy | Adventure, Mythology
-
-The Red Pyramid | Rick Riordan | Fantasy | Adventure, Mythology
-The Throne of Fire | Rick Riordan | Fantasy | Adventure, Mythology
-The Serpent's Shadow | Rick Riordan | Fantasy | Adventure, Mythology
-
-Keeper of the Lost Cities | Shannon Messenger | Fantasy | Adventure, Magic School
-Exile | Shannon Messenger | Fantasy | Adventure, Magic School
-Everblaze | Shannon Messenger | Fantasy | Adventure, Magic School
-Neverseen | Shannon Messenger | Fantasy | Adventure, Magic School
-Lodestar | Shannon Messenger | Fantasy | Adventure, Magic School
-Nightfall | Shannon Messenger | Fantasy | Adventure, Magic School
-
-Artemis Fowl | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-The Arctic Incident | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-The Eternity Code | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-The Opal Deception | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-The Lost Colony (Artemis Fowl #5) | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-The Time Paradox | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-The Atlantis Complex | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-The Last Guardian | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3
-
-The Lion, the Witch and the Wardrobe | C.S. Lewis | Fantasy | Adventure, Classic
-
-Alcatraz Versus the Evil Librarians | Brandon Sanderson | Fantasy | Adventure, Comedy
-The Scrivener's Bones | Brandon Sanderson | Fantasy | Adventure, Comedy
-The Knights of Crystallia | Brandon Sanderson | Fantasy | Adventure, Comedy
-The Shattered Lens | Brandon Sanderson | Fantasy | Adventure, Comedy
-The Dark Talent | Brandon Sanderson | Fantasy | Adventure, Comedy
-
-Steelheart | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
-Firefight | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
-Calamity | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3
-
-Skyward | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
-Starsight | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
-Cytonic | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
-Defiant | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3
-
-Elantris | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3
-
-Warbreaker | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 1/3
-
-Tress of the Emerald Sea | Brandon Sanderson | Fantasy | Adventure, Comedy | Complexity 1/3
-
-Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3
-
-State of Fear | Michael Crichton | Thriller | Technology | Violence 1/3
-
-The War of the Worlds | H.G. Wells | Scifi | Aliens, Classic | Violence 1/3
-
-Journey to the Center of the Earth | Jules Verne | Scifi | Adventure, Classic | Complexity 1/3
-
-Stormbreaker | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
-Point Blanc | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
-Skeleton Key | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
-Eagle Strike | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3
-Scorpia | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
-Ark Angel | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
-Snakehead | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
-Crocodile Tears | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
-Scorpia Rising | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
-Russian Roulette | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3
-
-A Study in Scarlet | Arthur Conan Doyle | Thriller | Detective, Classic
-
-The Count of Monte Cristo | Alexandre Dumas | Literary | Adventure, Historical, Classic | Complexity 2/3
-
-Hatchet | Gary Paulsen | Literary | Survival, Adventure
-
-The Phantom Tollbooth | Norton Juster | Fantasy | Adventure, Comedy, Classic
-
-Charlie and the Chocolate Factory | Roald Dahl | Fantasy | Comedy, Classic
-
-Matilda | Roald Dahl | Fantasy | Comedy, Classic
-
-Diary of a Wimpy Kid | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: Rodrick Rules | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: The Last Straw | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: Dog Days | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: The Ugly Truth | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: Cabin Fever | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: The Third Wheel | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: Hard Luck | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: The Long Haul | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: Old School | Jeff Kinney | Literary | Comedy
-Diary of a Wimpy Kid: Double Down | Jeff Kinney | Literary | Comedy
-
-The Sword of Summer | Rick Riordan | Fantasy | Adventure, Mythology
-The Hammer of Thor | Rick Riordan | Fantasy | Adventure, Mythology
-The Ship of the Dead | Rick Riordan | Fantasy | Adventure, Mythology
-
-The Hidden Oracle | Rick Riordan | Fantasy | Adventure, Mythology
-The Dark Prophecy | Rick Riordan | Fantasy | Adventure, Mythology
-The Burning Maze | Rick Riordan | Fantasy | Adventure, Mythology
-The Tyrant's Tomb | Rick Riordan | Fantasy | Adventure, Mythology
-The Tower of Nero | Rick Riordan | Fantasy | Adventure, Mythology
-
-Sky Raiders | Brandon Mull | Fantasy | Adventure | Violence 1/3
-Rogue Knight | Brandon Mull | Fantasy | Adventure | Violence 1/3
-Crystal Keepers | Brandon Mull | Fantasy | Adventure | Violence 1/3
-
-The Sunlit Man | Brandon Sanderson | Scifi | Adventure | Violence 2/3
-
-The Wishing Spell | Chris Colfer | Fantasy | Adventure, Fairy Tale
-The Enchantress Returns | Chris Colfer | Fantasy | Adventure, Fairy Tale
-A Grimm Warning | Chris Colfer | Fantasy | Adventure, Fairy Tale
-Beyond the Kingdoms | Chris Colfer | Fantasy | Adventure, Fairy Tale
-An Author's Odyssey | Chris Colfer | Fantasy | Adventure, Fairy Tale
-Worlds Collide | Chris Colfer | Fantasy | Adventure, Fairy Tale
-
-Magyk | Angie Sage | Fantasy | Adventure, Magic School
-Flyte | Angie Sage | Fantasy | Adventure, Magic School
-Physik | Angie Sage | Fantasy | Adventure, Magic School
-Queste | Angie Sage | Fantasy | Adventure, Magic School
-Syren | Angie Sage | Fantasy | Adventure, Magic School
-Darke | Angie Sage | Fantasy | Adventure, Magic School
-Fyre | Angie Sage | Fantasy | Adventure, Magic School
-
-The Unwanteds | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3
-Island of Silence | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3
-Island of Fire | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3
-Island of Legends | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3
-Island of Shipwrecks | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3
-Island of Graves | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3
-Island of Dragons | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3
-
-The Last Kids on Earth | Max Brallier | Literary | Comedy, Monsters
-The Last Kids on Earth and the Zombie Parade | Max Brallier | Literary | Comedy, Monsters
-The Last Kids on Earth and the Nightmare King | Max Brallier | Literary | Comedy, Monsters
-
-The BFG | Roald Dahl | Fantasy | Comedy, Classic
-
-James and the Giant Peach | Roald Dahl | Fantasy | Comedy, Classic
-
-The Witches | Roald Dahl | Fantasy | Comedy, Classic
-
-Fantastic Mr Fox | Roald Dahl | Fantasy | Comedy, Classic
-
-Danny the Champion of the World | Roald Dahl | Literary | Classic
-
-Pirate Latitudes | Michael Crichton | Thriller | Adventure, Historical | Violence 2/3
-
-Ender's Shadow | Orson Scott Card | Scifi | Military | Language 1/3
-
-Unsouled (Cradle #1) | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Soulsmith | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Blackflame | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Skysworn | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Ghostwater | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Underlord | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Uncrowned | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Wintersteel | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Bloodline (Cradle #9) | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Reaper | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Dreadgod | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-Waybound | Will Wight | Fantasy | Progression, Adventure | Violence 2/3
-
-The Wild Robot | Peter Brown | Scifi | Robots, Survival
-
-Alert | James Patterson | Thriller | Detective | Violence 2/3, Language 2/3
-
-Elemental | Antony John | Fantasy | Survival, Dystopian | Violence 1/3
-Firebrand | Antony John | Fantasy | Survival, Dystopian | Violence 1/3
-Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3
+Scythe | Neal Shusterman | Scifi | Dystopian | Violence 2/3 | 8.2
+Thunderhead | Neal Shusterman | Scifi | Dystopian | Violence 2/3 | 8.5
+The Toll | Neal Shusterman | Scifi | Dystopian | Violence 2/3, Complexity 2/3 | 4.7
+
+The Way of Kings (Stormlight #1) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3 | 8.3
+Words of Radiance (Stormlight #2) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3 | 8.8
+Oathbringer (Stormlight #3) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3 | 8.6
+Rhythm of War (Stormlight #4) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3 | 8.4
+Wind and Truth (Stormlight #5) | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 3/3, Violence 2/3 | 9.0
+
+The Final Empire | Brandon Sanderson | Fantasy | Epic Fantasy, Heist | Complexity 1/3, Violence 2/3 | 8.5
+The Well of Ascension | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3 | 8.5
+The Hero of Ages | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 2/3 | 8.6
+The Alloy of Law | Brandon Sanderson | Fantasy | Epic Fantasy, Western | Complexity 1/3, Violence 1/3 | 7.7
+Shadows of Self | Brandon Sanderson | Fantasy | Epic Fantasy, Mystery | Complexity 1/3, Violence 2/3 | 7.5
+The Bands of Mourning | Brandon Sanderson | Fantasy | Epic Fantasy, Adventure | Complexity 1/3, Violence 1/3 | 7.6
+The Lost Metal | Brandon Sanderson | Fantasy | Epic Fantasy, Mystery | Complexity 2/3, Violence 2/3 | 5.3
+
+The Rithmatist | Brandon Sanderson | Fantasy | Magic School, Mystery | Complexity 1/3 | 7.4
+
+Upgrade | Blake Crouch | Scifi | Dystopian | Dark 2/3 | 8.3
+
+Recursion | Blake Crouch | Scifi | Thriller | Dark 3/3 | 8.2
+
+The Terminal List | Jack Carr | Thriller | Military | Violence 3/3 | 8.5
+
+Red Rising | Pierce Brown | Scifi | Dystopian | Violence 3/3 | 9.0
+Golden Son | Pierce Brown | Scifi | Dystopian | Violence 3/3 | 9.2
+Morning Star | Pierce Brown | Scifi | Dystopian | Violence 3/3 | 9.5
+Iron Gold | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Complexity 2/3 |
+Dark Age | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Dark 3/3, Complexity 2/3 |
+Light Bringer | Pierce Brown | Scifi | Dystopian, Space Opera | Violence 3/3, Complexity 2/3 |
+
+The Merchant of Death (Pendragon #1) | D.J. MacHale | Fantasy | Adventure | |
+The Lost City of Faar (Pendragon #2) | D.J. MacHale | Fantasy | Adventure | |
+The Never War (Pendragon #3) | D.J. MacHale | Fantasy | Adventure | |
+The Reality Bug (Pendragon #4) | D.J. MacHale | Fantasy | Adventure | |
+Black Water (Pendragon #5) | D.J. MacHale | Fantasy | Adventure | |
+The Rivers of Zadaa (Pendragon #6) | D.J. MacHale | Fantasy | Adventure | |
+The Quillan Games (Pendragon #7) | D.J. MacHale | Fantasy | Adventure | |
+The Pilgrims of Rayne (Pendragon #8) | D.J. MacHale | Fantasy | Adventure | |
+Raven Rise (Pendragon #9) | D.J. MacHale | Fantasy | Adventure | Dark 1/3 |
+The Soldiers of Halla (Pendragon #10) | D.J. MacHale | Fantasy | Adventure | Dark 1/3 |
+
+SYLO | D.J. MacHale | Scifi | Thriller, Military | Violence 1/3 |
+
+The Lightning Thief (Percy Jackson #1) | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Sea of Monsters (Percy Jackson #2) | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Titan's Curse (Percy Jackson #3) | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Battle of the Labyrinth (Percy Jackson #4) | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Last Olympian (Percy Jackson #5) | Rick Riordan | Fantasy | Adventure, Mythology | Violence 1/3 |
+The Chalice of the Gods (Percy Jackson #6) | Rick Riordan | Fantasy | Adventure, Mythology | |
+Wrath of the Triple Goddess (Percy Jackson #7) | Rick Riordan | Fantasy | Adventure, Mythology | |
+
+Harry Potter and the Sorcerer's Stone | J.K. Rowling | Fantasy | Adventure, Magic School | |
+Harry Potter and the Chamber of Secrets | J.K. Rowling | Fantasy | Adventure, Magic School | |
+Harry Potter and the Prisoner of Azkaban | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 1/3 |
+Harry Potter and the Goblet of Fire | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 1/3 |
+Harry Potter and the Order of the Phoenix | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3 |
+Harry Potter and the Half-Blood Prince | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3 |
+Harry Potter and the Deathly Hallows | J.K. Rowling | Fantasy | Adventure, Magic School | Dark 2/3, Violence 1/3 |
+
+Prey | Michael Crichton | Scifi | Thriller | Dark 2/3 |
+
+The Great Train Robbery | Michael Crichton | Thriller | Heist, Historical | Complexity 1/3 |
+
+Jurassic Park | Michael Crichton | Scifi | Adventure | Violence 2/3 |
+The Lost World | Michael Crichton | Scifi | Adventure | Violence 2/3 |
+
+Micro | Michael Crichton | Scifi | Adventure | Dark 2/3 |
+
+Sphere | Michael Crichton | Scifi | Thriller | Dark 2/3 |
+
+Timeline | Michael Crichton | Scifi | Adventure, Time Travel | Violence 2/3 |
+
+Eruption | Michael Crichton | Thriller | Disaster, Adventure | Violence 1/3 |
+
+The Andromeda Strain | Michael Crichton | Scifi | Thriller, Disaster | Complexity 2/3 |
+The Andromeda Evolution | Daniel H. Wilson | Scifi | Thriller, Disaster | Complexity 2/3 |
+
+Beast | Peter Benchley | Thriller | Creature, Adventure | Violence 1/3 |
+
+Ready Player One | Ernest Cline | Scifi | Adventure | Language 2/3 |
+Ready Player Two | Ernest Cline | Scifi | Adventure | Language 2/3 |
+
+Armada | Ernest Cline | Scifi | Adventure | Violence 1/3 |
+
+Revenge of Magic | James Riley | Fantasy | Adventure | Dark 1/3 |
+The Last Dragon | James Riley | Fantasy | Adventure | Dark 1/3 |
+The Future King | James Riley | Fantasy | Adventure | Dark 1/3 |
+The Timeless One | James Riley | Fantasy | Adventure | Dark 1/3 |
+The Final Spell | James Riley | Fantasy | Adventure | Dark 1/3 |
+
+Ender's Game | Orson Scott Card | Scifi | Adventure | Language 1/3 |
+Speaker for the Dead | Orson Scott Card | Scifi | Space Opera | Complexity 2/3 |
+Xenocide | Orson Scott Card | Scifi | Space Opera | Complexity 3/3 |
+Children of the Mind | Orson Scott Card | Scifi | Space Opera | Complexity 3/3 |
+
+The Maze Runner | James Dashner | Scifi | Thriller | Dark 2/3 |
+The Scorch Trials | James Dashner | Scifi | Thriller, Dystopian | Dark 2/3, Violence 2/3 |
+The Death Cure | James Dashner | Scifi | Thriller, Dystopian | Dark 2/3, Violence 2/3 |
+
+The Golden Compass (His Dark Materials #1) | Philip Pullman | Fantasy | Adventure | Dark 2/3 |
+The Subtle Knife (His Dark Materials #2) | Philip Pullman | Fantasy | Adventure | Dark 3/3 |
+The Amber Spyglass (His Dark Materials #3) | Philip Pullman | Fantasy | Adventure | Dark 3/3, Complexity 2/3 |
+
+The Ruins of Gorlan (Ranger's Apprentice #1) | John Flanagan | Fantasy | Adventure | |
+The Burning Bridge (Ranger's Apprentice #2) | John Flanagan | Fantasy | Adventure | |
+The Icebound Land (Ranger's Apprentice #3) | John Flanagan | Fantasy | Adventure | |
+The Battle for Skandia (Ranger's Apprentice #4) | John Flanagan | Fantasy | Adventure | Violence 1/3 |
+The Sorcerer of the North (Ranger's Apprentice #5) | John Flanagan | Fantasy | Adventure | |
+The Siege of Macindaw (Ranger's Apprentice #6) | John Flanagan | Fantasy | Adventure | Violence 1/3 |
+Erak's Ransom (Ranger's Apprentice #7) | John Flanagan | Fantasy | Adventure | |
+The Kings of Clonmel (Ranger's Apprentice #8) | John Flanagan | Fantasy | Adventure | |
+Halt's Peril (Ranger's Apprentice #9) | John Flanagan | Fantasy | Adventure | |
+The Emperor of Nihon-Ja (Ranger's Apprentice #10) | John Flanagan | Fantasy | Adventure | |
+The Lost Stories (Ranger's Apprentice #11) | John Flanagan | Fantasy | Adventure | |
+The Royal Ranger (Ranger's Apprentice #12) | John Flanagan | Fantasy | Adventure | |
+
+The Dragonet Prophecy (Wings of Fire #1) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Lost Heir (Wings of Fire #2) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Hidden Kingdom (Wings of Fire #3) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Dark Secret (Wings of Fire #4) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Brightest Night (Wings of Fire #5) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+Moon Rising (Wings of Fire #6) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+Winter Turning (Wings of Fire #7) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+Escaping Peril (Wings of Fire #8) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+Talons of Power (Wings of Fire #9) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+Darkness of Dragons (Wings of Fire #10) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Lost Continent (Wings of Fire #11) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Hive Queen (Wings of Fire #12) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Poison Jungle (Wings of Fire #13) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Dangerous Gift (Wings of Fire #14) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+The Flames of Hope (Wings of Fire #15) | Tui T. Sutherland | Fantasy | Adventure | Violence 1/3 |
+
+A World without Heroes | Brandon Mull | Fantasy | Adventure | Violence 1/3 |
+Seeds of Rebellion | Brandon Mull | Fantasy | Adventure | Violence 1/3 |
+Chasing the Prophecy | Brandon Mull | Fantasy | Adventure | Violence 1/3 |
+
+Fragment | Warren Fahy | Scifi | Adventure | Violence 2/3 |
+Pandemonium | Warren Fahy | Scifi | Adventure | Violence 2/3 |
+
+I, Robot | Isaac Asimov | Scifi | Robots, Classic | Complexity 1/3 |
+
+Rendezvous with Rama | Arthur C. Clarke | Scifi | Space Exploration, Classic | Complexity 2/3 |
+Rama II | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3 |
+The Garden of Rama | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3 |
+Rama Revealed | Arthur C. Clarke | Scifi | Space Exploration | Complexity 2/3 |
+
+The Martian | Andy Weir | Scifi | Space Exploration, Survival | Language 2/3 |
+
+Project Hail Mary | Andy Weir | Scifi | Space Exploration, Survival | Language 1/3 |
+
+Meg | Steve Alten | Thriller | Creature, Adventure | Violence 2/3 |
+The Trench | Steve Alten | Thriller | Creature, Adventure | Violence 2/3 |
+Meg: Primal Waters | Steve Alten | Thriller | Creature, Adventure | Violence 2/3 |
+Meg: Hell's Aquarium | Steve Alten | Thriller | Creature, Adventure | Violence 2/3 |
+Meg: Nightstalkers | Steve Alten | Thriller | Creature, Adventure | Violence 3/3 |
+Meg: Generations | Steve Alten | Thriller | Creature, Adventure | Violence 3/3 |
+
+Illuminae | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3 |
+Gemina | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3 |
+Obsidio | Amie Kaufman, Jay Kristoff | Scifi | Space Opera, Thriller | Violence 2/3, Language 1/3 |
+
+The Hunger Games | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 2/3 |
+Catching Fire | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 2/3 |
+Mockingjay | Suzanne Collins | Scifi | Dystopian, Adventure | Violence 3/3, Dark 2/3 |
+
+Winter World | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3 |
+The Solar War | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3 |
+The Lost Colony | A.G. Riddle | Scifi | Survival, Space Exploration | Complexity 2/3 |
+
+Delta-v | Daniel Suarez | Scifi | Space Exploration, Thriller | Complexity 2/3 |
+Critical Mass | Daniel Suarez | Scifi | Space Exploration, Thriller | Complexity 2/3 |
+
+Lock In | John Scalzi | Scifi | Mystery, Thriller | Language 2/3 |
+Head On | John Scalzi | Scifi | Mystery, Thriller | Language 2/3 |
+
+The Kaiju Preservation Society | John Scalzi | Scifi | Creature, Comedy | Language 2/3 |
+
+The Hobbit | J.R.R. Tolkien | Fantasy | Adventure, Classic | Complexity 1/3 |
+The Lord of the Rings | J.R.R. Tolkien | Fantasy | Epic Fantasy, Classic | Complexity 3/3, Violence 1/3 |
+
+Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3, Violence 2/3 |
+Dune Messiah | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3 |
+Children of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3 |
+God Emperor of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3 |
+Heretics of Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3 |
+Chapterhouse: Dune | Frank Herbert | Scifi | Space Opera, Classic | Complexity 3/3 |
+
+Eragon | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 1/3 |
+Eldest | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3 |
+Brisingr | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Complexity 2/3 |
+Inheritance | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Complexity 2/3 |
+Murtagh | Christopher Paolini | Fantasy | Epic Fantasy, Dragons | Violence 2/3, Dark 1/3 |
+
+The Hitchhiker's Guide to the Galaxy | Douglas Adams | Scifi | Comedy, Classic | Language 1/3 |
+The Restaurant at the End of the Universe | Douglas Adams | Scifi | Comedy, Classic | Language 1/3 |
+Life, the Universe and Everything | Douglas Adams | Scifi | Comedy, Classic | Language 1/3 |
+So Long, and Thanks for All the Fish | Douglas Adams | Scifi | Comedy, Classic | Language 1/3 |
+Mostly Harmless | Douglas Adams | Scifi | Comedy, Classic | Language 1/3, Dark 1/3 |
+
+Fablehaven | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3 |
+Rise of the Evening Star | Brandon Mull | Fantasy | Adventure, Magic | Dark 1/3 |
+
+The Lost Hero | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Son of Neptune | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Mark of Athena | Rick Riordan | Fantasy | Adventure, Mythology | |
+The House of Hades | Rick Riordan | Fantasy | Adventure, Mythology | Dark 1/3 |
+The Blood of Olympus | Rick Riordan | Fantasy | Adventure, Mythology | |
+
+The Red Pyramid | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Throne of Fire | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Serpent's Shadow | Rick Riordan | Fantasy | Adventure, Mythology | |
+
+Keeper of the Lost Cities | Shannon Messenger | Fantasy | Adventure, Magic School | |
+Exile | Shannon Messenger | Fantasy | Adventure, Magic School | |
+Everblaze | Shannon Messenger | Fantasy | Adventure, Magic School | |
+Neverseen | Shannon Messenger | Fantasy | Adventure, Magic School | |
+Lodestar | Shannon Messenger | Fantasy | Adventure, Magic School | |
+Nightfall | Shannon Messenger | Fantasy | Adventure, Magic School | |
+
+Artemis Fowl | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+The Arctic Incident | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+The Eternity Code | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+The Opal Deception | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+The Lost Colony (Artemis Fowl #5) | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+The Time Paradox | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+The Atlantis Complex | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+The Last Guardian | Eoin Colfer | Fantasy | Adventure, Heist | Violence 1/3 |
+
+The Lion, the Witch and the Wardrobe | C.S. Lewis | Fantasy | Adventure, Classic | |
+
+Alcatraz Versus the Evil Librarians | Brandon Sanderson | Fantasy | Adventure, Comedy | |
+The Scrivener's Bones | Brandon Sanderson | Fantasy | Adventure, Comedy | |
+The Knights of Crystallia | Brandon Sanderson | Fantasy | Adventure, Comedy | |
+The Shattered Lens | Brandon Sanderson | Fantasy | Adventure, Comedy | |
+The Dark Talent | Brandon Sanderson | Fantasy | Adventure, Comedy | |
+
+Steelheart | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3 |
+Firefight | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3 |
+Calamity | Brandon Sanderson | Scifi | Superheroes, Dystopian | Violence 2/3 |
+
+Skyward | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3 |
+Starsight | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3 |
+Cytonic | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3 |
+Defiant | Brandon Sanderson | Scifi | Space Opera, Military | Violence 1/3 |
+
+Elantris | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3 |
+
+Warbreaker | Brandon Sanderson | Fantasy | Epic Fantasy | Complexity 2/3, Violence 1/3 |
+
+Tress of the Emerald Sea | Brandon Sanderson | Fantasy | Adventure, Comedy | Complexity 1/3 |
+
+Redwall | Brian Jacques | Fantasy | Adventure, Classic | Violence 1/3 |
+
+State of Fear | Michael Crichton | Thriller | Technology | Violence 1/3 |
+
+The Apollo Murders | Chris Hadfield | Thriller | Spy, Historical, Space Exploration | Violence 2/3, Complexity 2/3 |
+
+The War of the Worlds | H.G. Wells | Scifi | Aliens, Classic | Violence 1/3 |
+
+Journey to the Center of the Earth | Jules Verne | Scifi | Adventure, Classic | Complexity 1/3 |
+
+Stormbreaker | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3 |
+Point Blanc | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3 |
+Skeleton Key | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3 |
+Eagle Strike | Anthony Horowitz | Thriller | Spy, Adventure | Violence 1/3 |
+Scorpia | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3 |
+Ark Angel | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3 |
+Snakehead | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3 |
+Crocodile Tears | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3 |
+Scorpia Rising | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3 |
+Russian Roulette | Anthony Horowitz | Thriller | Spy, Adventure | Violence 2/3 |
+
+A Study in Scarlet | Arthur Conan Doyle | Thriller | Detective, Classic | |
+
+The Count of Monte Cristo | Alexandre Dumas | Literary | Adventure, Historical, Classic | Complexity 2/3 |
+
+Hatchet | Gary Paulsen | Literary | Survival, Adventure | |
+
+The Phantom Tollbooth | Norton Juster | Fantasy | Adventure, Comedy, Classic | |
+
+Charlie and the Chocolate Factory | Roald Dahl | Fantasy | Comedy, Classic | |
+
+Matilda | Roald Dahl | Fantasy | Comedy, Classic | |
+
+Diary of a Wimpy Kid | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: Rodrick Rules | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: The Last Straw | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: Dog Days | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: The Ugly Truth | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: Cabin Fever | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: The Third Wheel | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: Hard Luck | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: The Long Haul | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: Old School | Jeff Kinney | Literary | Comedy | |
+Diary of a Wimpy Kid: Double Down | Jeff Kinney | Literary | Comedy | |
+
+The Sword of Summer | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Hammer of Thor | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Ship of the Dead | Rick Riordan | Fantasy | Adventure, Mythology | |
+
+The Hidden Oracle | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Dark Prophecy | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Burning Maze | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Tyrant's Tomb | Rick Riordan | Fantasy | Adventure, Mythology | |
+The Tower of Nero | Rick Riordan | Fantasy | Adventure, Mythology | |
+
+Sky Raiders | Brandon Mull | Fantasy | Adventure | Violence 1/3 |
+Rogue Knight | Brandon Mull | Fantasy | Adventure | Violence 1/3 |
+Crystal Keepers | Brandon Mull | Fantasy | Adventure | Violence 1/3 |
+
+The Sunlit Man | Brandon Sanderson | Scifi | Adventure | Violence 2/3 |
+
+The Wishing Spell | Chris Colfer | Fantasy | Adventure, Fairy Tale | |
+The Enchantress Returns | Chris Colfer | Fantasy | Adventure, Fairy Tale | |
+A Grimm Warning | Chris Colfer | Fantasy | Adventure, Fairy Tale | |
+Beyond the Kingdoms | Chris Colfer | Fantasy | Adventure, Fairy Tale | |
+An Author's Odyssey | Chris Colfer | Fantasy | Adventure, Fairy Tale | |
+Worlds Collide | Chris Colfer | Fantasy | Adventure, Fairy Tale | |
+
+Magyk | Angie Sage | Fantasy | Adventure, Magic School | |
+Flyte | Angie Sage | Fantasy | Adventure, Magic School | |
+Physik | Angie Sage | Fantasy | Adventure, Magic School | |
+Queste | Angie Sage | Fantasy | Adventure, Magic School | |
+Syren | Angie Sage | Fantasy | Adventure, Magic School | |
+Darke | Angie Sage | Fantasy | Adventure, Magic School | |
+Fyre | Angie Sage | Fantasy | Adventure, Magic School | |
+
+The Unwanteds | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3 |
+Island of Silence | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3 |
+Island of Fire | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3 |
+Island of Legends | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3 |
+Island of Shipwrecks | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3 |
+Island of Graves | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3 |
+Island of Dragons | Lisa McMann | Fantasy | Adventure, Dystopian | Violence 1/3 |
+
+The Last Kids on Earth | Max Brallier | Literary | Comedy, Monsters | |
+The Last Kids on Earth and the Zombie Parade | Max Brallier | Literary | Comedy, Monsters | |
+The Last Kids on Earth and the Nightmare King | Max Brallier | Literary | Comedy, Monsters | |
+
+The BFG | Roald Dahl | Fantasy | Comedy, Classic | |
+
+James and the Giant Peach | Roald Dahl | Fantasy | Comedy, Classic | |
+
+The Witches | Roald Dahl | Fantasy | Comedy, Classic | |
+
+Fantastic Mr Fox | Roald Dahl | Fantasy | Comedy, Classic | |
+
+Danny the Champion of the World | Roald Dahl | Literary | Classic | |
+
+Pirate Latitudes | Michael Crichton | Thriller | Adventure, Historical | Violence 2/3 |
+
+Ender's Shadow | Orson Scott Card | Scifi | Military | Language 1/3 |
+
+Unsouled (Cradle #1) | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Soulsmith | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Blackflame | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Skysworn | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Ghostwater | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Underlord | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Uncrowned | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Wintersteel | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Bloodline (Cradle #9) | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Reaper | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Dreadgod | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+Waybound | Will Wight | Fantasy | Progression, Adventure | Violence 2/3 |
+
+The Wild Robot | Peter Brown | Scifi | Robots, Survival | |
+
+Alert | James Patterson | Thriller | Detective | Violence 2/3, Language 2/3 |
+
+Elemental | Antony John | Fantasy | Survival, Dystopian | Violence 1/3 |
+Firebrand | Antony John | Fantasy | Survival, Dystopian | Violence 1/3 |
+Renegade | Antony John | Fantasy | Survival, Dystopian | Violence 2/3 |
 
 </script>
 
